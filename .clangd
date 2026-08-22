@@ -1,0 +1,7 @@
+Diagnostics:
+  MissingIncludes: Strict
+  UnusedIncludes: Strict
+
+CompileFlags:
+  CompilationDatabase: .
+  Add: [-mmacosx-version-min=26.0]
