@@ -10,6 +10,13 @@ git_override(
     remote = "https://github.com/hedronvision/bazel-compile-commands-extractor.git",
 )
 
+bazel_dep(name = "pulse", version = "1.0.0")
+git_override(
+    module_name = "pulse",
+    commit = "e2356efdab78ed1dd839dbfa84105d57895cd661",
+    remote = "https://github.com/warrenjkim/pulse.git",
+)
+
 bazel_dep(name = "rules_cc", version = "0.0.15")
 
 bazel_dep(name = "googletest", version = "1.15.2", dev_dependency = True)

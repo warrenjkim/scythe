@@ -4,4 +4,6 @@ Diagnostics:
 
 CompileFlags:
   CompilationDatabase: .
-  Add: [-mmacosx-version-min=26.0]
+  Add:
+    - -std=c++23
+    - -mmacosx-version-min=13.0
