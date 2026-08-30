@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <utility>
 
-#include "scythe/data/string_view.h"
+#include "scythe/data/strand.h"
 #include "scythe/schema/types.h"
 
 namespace scythe {
@@ -63,7 +63,7 @@ struct PhysicalTypeTraits<PhysicalType::kFloat64> {
 
 template <>
 struct PhysicalTypeTraits<PhysicalType::kVarchar> {
-  using CppType = StringView;
+  using CppType = Strand;
   static constexpr bool kFixedWidth = false;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };

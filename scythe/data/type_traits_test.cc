@@ -4,7 +4,7 @@
 #include <type_traits>
 
 #include "gtest/gtest.h"
-#include "scythe/data/string_view.h"
+#include "scythe/data/strand.h"
 #include "scythe/schema/types.h"
 
 namespace scythe {
@@ -62,8 +62,7 @@ TEST(DispatchPhysicalTypeTest, SelectsTheCppTypeForTheTag) {
       }));
   EXPECT_TRUE(DispatchPhysicalType(
       PhysicalType::kVarchar, []<PhysicalType P>(PhysicalTypeTraits<P>) {
-        return std::is_same_v<typename PhysicalTypeTraits<P>::CppType,
-                              StringView>;
+        return std::is_same_v<typename PhysicalTypeTraits<P>::CppType, Strand>;
       }));
 }
 
@@ -96,7 +95,7 @@ TEST(ByteWidthOfTest, MatchesTheUnderlyingStorageSize) {
   EXPECT_EQ(ByteWidthOf(PhysicalType::kInt64), sizeof(int64_t));
   EXPECT_EQ(ByteWidthOf(PhysicalType::kFloat32), sizeof(float));
   EXPECT_EQ(ByteWidthOf(PhysicalType::kFloat64), sizeof(double));
-  EXPECT_EQ(ByteWidthOf(PhysicalType::kVarchar), sizeof(StringView));
+  EXPECT_EQ(ByteWidthOf(PhysicalType::kVarchar), sizeof(Strand));
 }
 
 TEST(ByteWidthOfTest, IsUsableInConstantEvaluation) {
@@ -114,10 +113,10 @@ TEST(TypeSystemTest, FullPathFromLogicalKindToByteWidth) {
 }
 
 TEST(StringViewTest, HasTheIntendedLayout) {
-  static_assert(sizeof(StringView) == 16);
-  static_assert(alignof(StringView) == 8);
-  static_assert(std::is_trivially_copyable_v<StringView>);
-  static_assert(std::is_trivially_destructible_v<StringView>);
+  static_assert(sizeof(Strand) == 16);
+  static_assert(alignof(Strand) == 8);
+  static_assert(std::is_trivially_copyable_v<Strand>);
+  static_assert(std::is_trivially_destructible_v<Strand>);
   SUCCEED();
 }
 

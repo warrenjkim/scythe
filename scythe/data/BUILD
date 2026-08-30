@@ -26,15 +26,30 @@ cc_library(
 )
 
 cc_library(
-    name = "string_view",
-    hdrs = ["string_view.h"],
+    name = "strand",
+    hdrs = ["strand.h"],
+    deps = [
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_test(
+    name = "strand_test",
+    srcs = ["strand_test.cc"],
+    deps = [
+        ":strand",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@pulse//pulse/core:stringify",
+    ],
 )
 
 cc_library(
     name = "type_traits",
     hdrs = ["type_traits.h"],
     deps = [
-        ":string_view",
+        ":strand",
         "//scythe/schema:types",
     ],
 )
@@ -43,7 +58,7 @@ cc_test(
     name = "type_traits_test",
     srcs = ["type_traits_test.cc"],
     deps = [
-        ":string_view",
+        ":strand",
         ":type_traits",
         "//scythe/schema:types",
         "@googletest//:gtest",
