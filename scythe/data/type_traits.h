@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <utility>
 
-#include "scythe/schema/string_view.h"
+#include "scythe/data/string_view.h"
 #include "scythe/schema/types.h"
 
 namespace scythe {

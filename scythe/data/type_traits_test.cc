@@ -1,10 +1,10 @@
-#include "scythe/schema/type_traits.h"
+#include "scythe/data/type_traits.h"
 
 #include <cstdint>
 #include <type_traits>
 
 #include "gtest/gtest.h"
-#include "scythe/schema/string_view.h"
+#include "scythe/data/string_view.h"
 #include "scythe/schema/types.h"
 
 namespace scythe {
