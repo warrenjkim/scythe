@@ -19,3 +19,8 @@ cc_test(
         "@pulse//pulse/core:stringify",
     ],
 )
+
+cc_library(
+    name = "ref_counted",
+    hdrs = ["ref_counted.h"],
+)
