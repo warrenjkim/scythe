@@ -21,6 +21,30 @@ cc_test(
 )
 
 cc_library(
+    name = "arena",
+    srcs = ["arena.cc"],
+    hdrs = ["arena.h"],
+    deps = [
+        ":aligned_buffer",
+        ":strand",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_test(
+    name = "arena_test",
+    srcs = ["arena_test.cc"],
+    deps = [
+        ":arena",
+        ":strand",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@pulse//pulse/core:stringify",
+    ],
+)
+
+cc_library(
     name = "ref_counted",
     hdrs = ["ref_counted.h"],
 )
