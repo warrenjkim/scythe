@@ -3,23 +3,26 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "pulse/core/stringify.h"
+#include "pulse/strings/cat.h"
 
 namespace scythe {
 
 namespace {
 
 using ::testing::Eq;
-using ::testing::HasSubstr;
-using ::testing::Ne;
+using ::testing::MatchesRegex;
 using ::testing::NotNull;
 using ::testing::TestParamInfo;
 using ::testing::TestWithParam;
 using ::testing::ValuesIn;
+
+inline constexpr std::string_view kAddress = R"re(0x[0-9a-f]+)re";
 
 struct AlignedBufferSizeCase {
   std::string name;
@@ -86,16 +89,10 @@ TEST(AlignedBufferTest, MoveAssignmentTransfersOwnershipAndFreesPrevious) {
   EXPECT_THAT(source.size(), Eq(0u));
 }
 
-TEST(AlignedBufferStringifyTest, ReportsSizeAndNonNullAddress) {
-  EXPECT_THAT(pulse::ToString(AlignedBuffer(/*size=*/128)),
-              HasSubstr("AlignedBuffer{size=128, data=0x"));
-}
-
-TEST(AlignedBufferStringifyTest, DiffersAcrossTwoLiveBuffersAtDifferentSizes) {
-  AlignedBuffer small(/*size=*/16);
-  AlignedBuffer large(/*size=*/256);
-
-  EXPECT_THAT(pulse::ToString(small), Ne(pulse::ToString(large)));
+TEST(AlignedBufferStringifyTest, Stringify) {
+  EXPECT_THAT(pulse::ToString(AlignedBuffer(128)),
+              MatchesRegex(pulse::strings::Cat(R"(AlignedBuffer\{\.data_=)",
+                                               kAddress, R"(,\.size_=128\})")));
 }
 
 }  // namespace

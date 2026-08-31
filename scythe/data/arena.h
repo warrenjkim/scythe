@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -76,17 +75,11 @@ class Arena {
 template <>
 struct pulse::Stringify<scythe::Arena> {
   static std::string ToString(const scythe::Arena& a) {
-    // TODO(Stringify overload for const void*)
-    auto addr = [](const void* p) {
-      char buf[2 + sizeof(void*) * 2 + 1];
-      std::snprintf(buf, sizeof(buf), "%p", p);
-      return std::string(buf);
-    };
-
     return pulse::strings::Cat(
-        "Arena{curr=", addr(a.curr_), ", end=", addr(a.end_),
-        ", curr_block=", a.curr_block_, ", block_size=", a.block_size_,
-        ", blocks=", pulse::ToString(a.blocks_),
-        ", oversized_blocks=", pulse::ToString(a.oversized_blocks_), "}");
+        "Arena{.curr_=", static_cast<const void*>(a.curr_),
+        ",.end_=", static_cast<const void*>(a.end_),
+        ",.curr_block_=", a.curr_block_, ",.block_size_=", a.block_size_,
+        ",.blocks_=", a.blocks_, ",.oversized_blocks_=", a.oversized_blocks_,
+        "}");
   }
 };

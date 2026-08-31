@@ -17,6 +17,7 @@ cc_test(
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
     ],
 )
 
@@ -41,12 +42,30 @@ cc_test(
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_library(
+    name = "buffer_view",
+    hdrs = ["buffer_view.h"],
+    deps = [
+        ":aligned_buffer",
+        ":type_traits",
+        "//scythe/schema:types",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
     ],
 )
 
 cc_library(
     name = "ref_counted",
     hdrs = ["ref_counted.h"],
+    deps = [
+        "@pulse//pulse/core:demangle",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
 )
 
 cc_library(
@@ -66,6 +85,7 @@ cc_test(
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
     ],
 )
 
@@ -75,6 +95,8 @@ cc_library(
     deps = [
         ":strand",
         "//scythe/schema:types",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
     ],
 )
 
@@ -87,5 +109,7 @@ cc_test(
         "//scythe/schema:types",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
     ],
 )

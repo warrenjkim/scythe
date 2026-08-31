@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <utility>
@@ -61,14 +60,8 @@ class AlignedBuffer {
 template <>
 struct pulse::Stringify<scythe::AlignedBuffer> {
   static std::string ToString(const scythe::AlignedBuffer& b) {
-    // TODO(Stringify overload for const void*)
-    auto addr = [](const void* p) {
-      char buf[2 + sizeof(void*) * 2 + 1];
-      std::snprintf(buf, sizeof(buf), "%p", p);
-      return std::string(buf);
-    };
-
-    return pulse::strings::Cat("AlignedBuffer{size=", b.size(),
-                               ", data=", addr(b.data()), "}");
+    return pulse::strings::Cat(
+        "AlignedBuffer{.data_=", static_cast<const void*>(b.data()),
+        ",.size_=", b.size(), "}");
   }
 };

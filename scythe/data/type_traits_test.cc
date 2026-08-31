@@ -1,15 +1,26 @@
 #include "scythe/data/type_traits.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <string>
+#include <string_view>
 #include <type_traits>
 
+#include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "pulse/core/stringify.h"
+#include "pulse/strings/cat.h"
 #include "scythe/data/strand.h"
 #include "scythe/schema/types.h"
 
 namespace scythe {
 
 namespace {
+
+using testing::Eq;
+using ::testing::TestParamInfo;
+using ::testing::TestWithParam;
+using ::testing::ValuesIn;
 
 TEST(LogicalTypeTest, DefaultConstructionIsInvalid) {
   EXPECT_EQ(LogicalType{}.kind, LogicalType::Kind::kInvalid);
@@ -125,6 +136,75 @@ TEST(LogicalTypeTest, HasTheIntendedLayout) {
   static_assert(std::is_trivially_copyable_v<LogicalType>);
   SUCCEED();
 }
+
+struct PhysicalTypeTraitsStringifyCase {
+  std::string name;
+  PhysicalType type;
+  std::string_view cpp_type;
+  bool fixed_width;
+  size_t byte_width;
+};
+
+class PhysicalTypeTraitsStringifyTest
+    : public TestWithParam<PhysicalTypeTraitsStringifyCase> {};
+
+TEST_P(PhysicalTypeTraitsStringifyTest, MatchesFieldsForTheDispatchedType) {
+  const auto& [name, type, cpp_type, fixed_width, byte_width] = GetParam();
+
+  EXPECT_THAT(DispatchPhysicalType(
+                  type, [](auto traits) { return pulse::ToString(traits); }),
+              Eq(pulse::strings::Cat("PhysicalTypeTraits<", type, ">{.CppType=",
+                                     cpp_type, ",.kFixedWidth=", fixed_width,
+                                     ",.kByteWidth=", byte_width, "}")));
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    Types, PhysicalTypeTraitsStringifyTest,
+    ValuesIn<PhysicalTypeTraitsStringifyCase>({
+        {.name = "Bool",
+         .type = PhysicalType::kBool,
+         .cpp_type = "uint8_t",
+         .fixed_width = true,
+         .byte_width = 1},
+        {.name = "Int8",
+         .type = PhysicalType::kInt8,
+         .cpp_type = "int8_t",
+         .fixed_width = true,
+         .byte_width = 1},
+        {.name = "Int16",
+         .type = PhysicalType::kInt16,
+         .cpp_type = "int16_t",
+         .fixed_width = true,
+         .byte_width = 2},
+        {.name = "Int32",
+         .type = PhysicalType::kInt32,
+         .cpp_type = "int32_t",
+         .fixed_width = true,
+         .byte_width = 4},
+        {.name = "Int64",
+         .type = PhysicalType::kInt64,
+         .cpp_type = "int64_t",
+         .fixed_width = true,
+         .byte_width = 8},
+        {.name = "Float32",
+         .type = PhysicalType::kFloat32,
+         .cpp_type = "float",
+         .fixed_width = true,
+         .byte_width = 4},
+        {.name = "Float64",
+         .type = PhysicalType::kFloat64,
+         .cpp_type = "double",
+         .fixed_width = true,
+         .byte_width = 8},
+        {.name = "Varchar",
+         .type = PhysicalType::kVarchar,
+         .cpp_type = "scythe::Strand",
+         .fixed_width = false,
+         .byte_width = 16},
+    }),
+    [](const TestParamInfo<PhysicalTypeTraitsStringifyCase>& info) {
+      return info.param.name;
+    });
 
 }  // namespace
 

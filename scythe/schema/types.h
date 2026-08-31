@@ -138,26 +138,26 @@ struct pulse::Stringify<scythe::PhysicalType> {
   static std::string ToString(const scythe::PhysicalType& type) {
     switch (type) {
       case scythe::PhysicalType::kBool:
-        return "BOOL";
+        return "scythe::PhysicalType::kBool";
       case scythe::PhysicalType::kInt8:
-        return "INT8";
+        return "scythe::PhysicalType::kInt8";
       case scythe::PhysicalType::kInt16:
-        return "INT16";
+        return "scythe::PhysicalType::kInt16";
       case scythe::PhysicalType::kInt32:
-        return "INT32";
+        return "scythe::PhysicalType::kInt32";
       case scythe::PhysicalType::kInt64:
-        return "INT64";
+        return "scythe::PhysicalType::kInt64";
       case scythe::PhysicalType::kFloat32:
-        return "FLOAT32";
+        return "scythe::PhysicalType::kFloat32";
       case scythe::PhysicalType::kFloat64:
-        return "FLOAT64";
+        return "scythe::PhysicalType::kFloat64";
       case scythe::PhysicalType::kVarchar:
-        return "VARCHAR";
+        return "scythe::PhysicalType::kVarchar";
       case scythe::PhysicalType::kInvalid:
+        return "scythe::PhysicalType::kInvalid";
       case scythe::PhysicalType::kPhysicalTypeSize:
-        return "UNKNOWN";
+        return "scythe::PhysicalType::kPhysicalTypeSize";
     }
-    return "UNKNOWN";
   }
 };
 

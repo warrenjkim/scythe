@@ -1,10 +1,12 @@
 #include "scythe/data/strand.h"
 
 #include <string>
+#include <string_view>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "pulse/core/stringify.h"
+#include "pulse/strings/cat.h"
 
 namespace scythe {
 
@@ -16,9 +18,12 @@ static_assert(Strand::kInlineCapacity == 12,
 
 using ::testing::Eq;
 using ::testing::IsTrue;
+using ::testing::MatchesRegex;
 using ::testing::TestParamInfo;
 using ::testing::TestWithParam;
 using ::testing::ValuesIn;
+
+inline constexpr std::string_view kAddress = R"re(0x[0-9a-f]+)re";
 
 struct StrandSizeTestCase {
   std::string name;
@@ -122,13 +127,14 @@ INSTANTIATE_TEST_SUITE_P(Cases, StrandEqualityTest,
 
 TEST(StrandTest, StringifyInlined) {
   EXPECT_THAT(pulse::Stringify<Strand>::ToString(Strand("hi", 2)),
-              Eq("Strand{\"hi\", size=2, inline=true}"));
+              Eq("Strand{.sso_=SmallStrand{.size=2,.data=\"hi\"}}"));
 }
 
 TEST(StrandTest, StringifyNonInlined) {
   std::string long_str(13, 'x');
   EXPECT_THAT(pulse::ToString(Strand(long_str.data(), long_str.size())),
-              Eq("Strand{\"xxxxxxxxxxxxx\", size=13, inline=false}"));
+              Eq("Strand{.str_=LargeStrand{.size=13,.prefix=\"xxxx\",.ptr="
+                 "\"xxxxxxxxxxxxx\"}}"));
 }
 
 }  // namespace

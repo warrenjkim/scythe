@@ -2,8 +2,11 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <string_view>
 #include <utility>
 
+#include "pulse/core/stringify.h"
 #include "scythe/data/strand.h"
 #include "scythe/schema/types.h"
 
@@ -15,6 +18,7 @@ struct PhysicalTypeTraits;
 template <>
 struct PhysicalTypeTraits<PhysicalType::kBool> {
   using CppType = uint8_t;
+  static constexpr std::string_view kCppTypeName = "uint8_t";
   static constexpr bool kFixedWidth = true;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };
@@ -22,6 +26,7 @@ struct PhysicalTypeTraits<PhysicalType::kBool> {
 template <>
 struct PhysicalTypeTraits<PhysicalType::kInt8> {
   using CppType = int8_t;
+  static constexpr std::string_view kCppTypeName = "int8_t";
   static constexpr bool kFixedWidth = true;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };
@@ -29,6 +34,7 @@ struct PhysicalTypeTraits<PhysicalType::kInt8> {
 template <>
 struct PhysicalTypeTraits<PhysicalType::kInt16> {
   using CppType = int16_t;
+  static constexpr std::string_view kCppTypeName = "int16_t";
   static constexpr bool kFixedWidth = true;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };
@@ -36,6 +42,7 @@ struct PhysicalTypeTraits<PhysicalType::kInt16> {
 template <>
 struct PhysicalTypeTraits<PhysicalType::kInt32> {
   using CppType = int32_t;
+  static constexpr std::string_view kCppTypeName = "int32_t";
   static constexpr bool kFixedWidth = true;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };
@@ -43,6 +50,7 @@ struct PhysicalTypeTraits<PhysicalType::kInt32> {
 template <>
 struct PhysicalTypeTraits<PhysicalType::kInt64> {
   using CppType = int64_t;
+  static constexpr std::string_view kCppTypeName = "int64_t";
   static constexpr bool kFixedWidth = true;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };
@@ -50,6 +58,7 @@ struct PhysicalTypeTraits<PhysicalType::kInt64> {
 template <>
 struct PhysicalTypeTraits<PhysicalType::kFloat32> {
   using CppType = float;
+  static constexpr std::string_view kCppTypeName = "float";
   static constexpr bool kFixedWidth = true;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };
@@ -57,6 +66,7 @@ struct PhysicalTypeTraits<PhysicalType::kFloat32> {
 template <>
 struct PhysicalTypeTraits<PhysicalType::kFloat64> {
   using CppType = double;
+  static constexpr std::string_view kCppTypeName = "double";
   static constexpr bool kFixedWidth = true;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };
@@ -64,6 +74,7 @@ struct PhysicalTypeTraits<PhysicalType::kFloat64> {
 template <>
 struct PhysicalTypeTraits<PhysicalType::kVarchar> {
   using CppType = Strand;
+  static constexpr std::string_view kCppTypeName = "scythe::Strand";
   static constexpr bool kFixedWidth = false;
   static constexpr size_t kByteWidth = sizeof(CppType);
 };
@@ -104,3 +115,14 @@ constexpr size_t ByteWidthOf(PhysicalType type) {
 }
 
 }  // namespace scythe
+
+template <scythe::PhysicalType P>
+struct pulse::Stringify<scythe::PhysicalTypeTraits<P>> {
+  static std::string ToString(const scythe::PhysicalTypeTraits<P>&) {
+    return pulse::strings::Cat(
+        "PhysicalTypeTraits<", P,
+        ">{.CppType=", scythe::PhysicalTypeTraits<P>::kCppTypeName,
+        ",.kFixedWidth=", scythe::PhysicalTypeTraits<P>::kFixedWidth,
+        ",.kByteWidth=", scythe::PhysicalTypeTraits<P>::kByteWidth, "}");
+  }
+};

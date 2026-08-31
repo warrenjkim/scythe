@@ -3,22 +3,26 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <string_view>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "pulse/core/stringify.h"
+#include "pulse/strings/cat.h"
 #include "scythe/data/strand.h"
 
 namespace scythe {
 
 namespace {
 
-using ::testing::AllOf;
+using ::testing::ContainsRegex;
 using ::testing::Eq;
-using ::testing::HasSubstr;
+using ::testing::MatchesRegex;
 using ::testing::Ne;
 using ::testing::Not;
 using ::testing::NotNull;
+
+inline constexpr std::string_view kAddress = R"re(0x[0-9a-f]+)re";
 
 TEST(ArenaTest, AllocateReturnsUsableStorage) {
   Arena arena(/*block_size=*/64);
@@ -142,10 +146,13 @@ TEST(ArenaTest, StoredViewsCanBeCreatedAgainAfterReset) {
 }
 
 TEST(ArenaStringifyTest, FreshArenaHasOneBlockAtStart) {
-  EXPECT_THAT(pulse::ToString(Arena(/*block_size=*/64)),
-              AllOf(HasSubstr("curr_block=0"), HasSubstr("block_size=64"),
-                    HasSubstr("blocks=std::vector{AlignedBuffer{size=64"),
-                    HasSubstr("oversized_blocks=std::vector{}")));
+  EXPECT_THAT(
+      pulse::ToString(Arena(/*block_size=*/64)),
+      MatchesRegex(pulse::strings::Cat(
+          R"(Arena\{\.curr_=)", kAddress, R"(,\.end_=)", kAddress,
+          R"(,\.curr_block_=0,\.block_size_=64,\.blocks_=std::vector\{)",
+          R"(AlignedBuffer\{\.data_=)", kAddress, R"(,\.size_=64\})",
+          R"(\},\.oversized_blocks_=std::vector\{\}\})")));
 }
 
 TEST(ArenaStringifyTest, CurrPointerAdvancesAfterStoringNonInlineString) {
@@ -155,33 +162,39 @@ TEST(ArenaStringifyTest, CurrPointerAdvancesAfterStoringNonInlineString) {
   (void)arena.Store(/*bytes=*/std::string(20, 'a'));
 
   EXPECT_THAT(pulse::ToString(arena), Not(Eq(before)));
-  EXPECT_THAT(pulse::ToString(arena), HasSubstr("curr_block=0"));
+  EXPECT_THAT(pulse::ToString(arena), ContainsRegex(R"(\.curr_block_=0)"));
 }
 
 TEST(ArenaStringifyTest, OversizedStoreAddsOversizedBlockNotRegularBlock) {
   Arena arena(/*block_size=*/64);
   ASSERT_THAT(pulse::ToString(arena),
-              HasSubstr("oversized_blocks=std::vector{}"));
+              ContainsRegex(R"(\.oversized_blocks_=std::vector\{\})"));
 
   (void)arena.Store(/*bytes=*/std::string(65, 'x'));
 
-  EXPECT_THAT(pulse::ToString(arena), HasSubstr("curr_block=0"));
+  EXPECT_THAT(pulse::ToString(arena), ContainsRegex(R"(\.curr_block_=0)"));
   EXPECT_THAT(pulse::ToString(arena),
-              HasSubstr("oversized_blocks=std::vector{AlignedBuffer{size=65"));
+              ContainsRegex(pulse::strings::Cat(
+                  R"(\.oversized_blocks_=std::vector\{AlignedBuffer\{\.data_=)",
+                  kAddress, R"(,\.size_=65\})")));
 }
 
 TEST(ArenaStringifyTest, ResetClearsOversizedBlocksKeepsRegularBlocks) {
   Arena arena(/*block_size=*/64);
   (void)arena.Store(/*bytes=*/std::string(65, 'x'));
   ASSERT_THAT(pulse::ToString(arena),
-              HasSubstr("oversized_blocks=std::vector{AlignedBuffer"));
+              ContainsRegex(pulse::strings::Cat(
+                  R"(\.oversized_blocks_=std::vector\{AlignedBuffer\{\.data_=)",
+                  kAddress, R"(,\.size_=65\})")));
 
   arena.Reset();
 
   EXPECT_THAT(pulse::ToString(arena),
-              HasSubstr("oversized_blocks=std::vector{}"));
+              ContainsRegex(R"(\.oversized_blocks_=std::vector\{\})"));
   EXPECT_THAT(pulse::ToString(arena),
-              HasSubstr("blocks=std::vector{AlignedBuffer{size=64"));
+              ContainsRegex(pulse::strings::Cat(
+                  R"(\.blocks_=std::vector\{AlignedBuffer\{\.data_=)", kAddress,
+                  R"(,\.size_=64\})")));
 }
 
 TEST(ArenaStringifyTest, ReportsMultipleRegularBlocksAfterCrossingBoundary) {
@@ -189,8 +202,10 @@ TEST(ArenaStringifyTest, ReportsMultipleRegularBlocksAfterCrossingBoundary) {
   (void)arena.Allocate(/*bytes=*/48);
   (void)arena.Allocate(/*bytes=*/17);
 
-  EXPECT_THAT(pulse::ToString(arena), HasSubstr("curr_block=1"));
-  EXPECT_THAT(pulse::ToString(arena), HasSubstr("AlignedBuffer{size=64"));
+  EXPECT_THAT(pulse::ToString(arena), ContainsRegex(R"(\.curr_block_=1)"));
+  EXPECT_THAT(pulse::ToString(arena),
+              ContainsRegex(pulse::strings::Cat(R"(AlignedBuffer\{\.data_=)",
+                                                kAddress, R"(,\.size_=64\})")));
 }
 
 }  // namespace
