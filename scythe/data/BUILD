@@ -113,3 +113,37 @@ cc_test(
         "@pulse//pulse/strings:cat",
     ],
 )
+
+cc_library(
+    name = "vector",
+    hdrs = ["vector.h"],
+    deps = [
+        ":aligned_buffer",
+        ":arena",
+        ":buffer_view",
+        ":ref_counted",
+        ":strand",
+        ":type_traits",
+        "//scythe/schema:types",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_test(
+    name = "vector_test",
+    srcs = ["vector_test.cc"],
+    deps = [
+        ":aligned_buffer",
+        ":arena",
+        ":ref_counted",
+        ":strand",
+        ":type_traits",
+        ":vector",
+        "//scythe/schema:types",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
