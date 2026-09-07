@@ -31,7 +31,7 @@ struct BufferView {
 template <scythe::PhysicalType P>
 struct pulse::Stringify<scythe::BufferView<P>> {
   static std::string ToString(const scythe::BufferView<P>& v) {
-    std::string out = pulse::strings::Cat("BufferView<", P, ">{.data={");
+    std::string out = pulse::strings::Cat("scythe::BufferView<", P, ">{.data={");
     for (size_t i = 0; i < v.count; i++) {
       pulse::strings::Append(&out, i > 0 ? "," : "", v.data[i]);
     }

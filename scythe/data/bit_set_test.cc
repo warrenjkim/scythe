@@ -209,7 +209,8 @@ TEST(BitSetStringifyTest, ReportsBits) {
     bits.Set(i);
   }
 
-  EXPECT_THAT(pulse::ToString(bits), Eq("BitSet{.size_=8,.bits_=10100001}"));
+  EXPECT_THAT(pulse::ToString(bits),
+              Eq("scythe::BitSet{.size_=8,.bits_=10100001}"));
 }
 
 TEST(BitSetStringifyTest, ReportsBitsInOrder) {
@@ -219,11 +220,13 @@ TEST(BitSetStringifyTest, ReportsBitsInOrder) {
     bits.Set(i);
   }
 
-  EXPECT_THAT(pulse::ToString(bits), Eq("BitSet{.size_=10,.bits_=0100100001}"));
+  EXPECT_THAT(pulse::ToString(bits),
+              Eq("scythe::BitSet{.size_=10,.bits_=0100100001}"));
 }
 
 TEST(BitSetStringifyTest, Empty) {
-  EXPECT_THAT(pulse::ToString(BitSet(0)), Eq("BitSet{.size_=0,.bits_=}"));
+  EXPECT_THAT(pulse::ToString(BitSet(0)),
+              Eq("scythe::BitSet{.size_=0,.bits_=}"));
 }
 
 }  // namespace

@@ -108,12 +108,14 @@ TEST(ValidityMaskStringifyTest, ReportsValidity) {
   }
 
   EXPECT_THAT(pulse::ToString(mask),
-              Eq("ValidityMask{.validity_=BitSet{.size_=8,.bits_=01011110}}"));
+              Eq("scythe::ValidityMask{.validity_=scythe::BitSet{.size_=8,."
+                 "bits_=01011110}}"));
 }
 
 TEST(ValidityMaskStringifyTest, Empty) {
-  EXPECT_THAT(pulse::ToString(ValidityMask(0)),
-              Eq("ValidityMask{.validity_=BitSet{.size_=0,.bits_=}}"));
+  EXPECT_THAT(
+      pulse::ToString(ValidityMask(0)),
+      Eq("scythe::ValidityMask{.validity_=scythe::BitSet{.size_=0,.bits_=}}"));
 }
 
 }  // namespace

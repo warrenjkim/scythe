@@ -122,13 +122,15 @@ INSTANTIATE_TEST_SUITE_P(Cases, StrandEqualityTest,
 
 TEST(StrandTest, StringifyInlined) {
   EXPECT_THAT(pulse::Stringify<Strand>::ToString(Strand("hi", 2)),
-              Eq("Strand{.sso_=SmallStrand{.size=2,.data=\"hi\"}}"));
+              Eq("scythe::Strand{.sso_=scythe::internal::SmallStrand{.size=2,."
+                 "data=\"hi\"}}"));
 }
 
 TEST(StrandTest, StringifyNonInlined) {
   std::string long_str(13, 'x');
   EXPECT_THAT(pulse::ToString(Strand(long_str.data(), long_str.size())),
-              Eq("Strand{.str_=LargeStrand{.size=13,.prefix=\"xxxx\",.ptr="
+              Eq("scythe::Strand{.str_=scythe::internal::LargeStrand{.size=13,."
+                 "prefix=\"xxxx\",.ptr="
                  "\"xxxxxxxxxxxxx\"}}"));
 }
 

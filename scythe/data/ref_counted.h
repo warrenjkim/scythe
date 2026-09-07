@@ -26,7 +26,7 @@ struct pulse::Stringify<scythe::RefCounted<T>> {
   static std::string ToString(const scythe::RefCounted<T>& p) {
     return p == nullptr ? "nullptr"
                         : pulse::strings::Cat(
-                              "RefCounted<", pulse::TypeName<T>(),
+                              "scythe::RefCounted<", pulse::TypeName<T>(),
                               ">{.ptr=", static_cast<const void*>(p.get()),
                               ",.count=", p.use_count(), "}");
   }

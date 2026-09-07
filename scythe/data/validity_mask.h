@@ -40,6 +40,7 @@ class ValidityMask {
 template <>
 struct pulse::Stringify<scythe::ValidityMask> {
   static std::string ToString(const scythe::ValidityMask& m) {
-    return pulse::strings::Cat("ValidityMask{.validity_=", m.bits_, "}");
+    return pulse::strings::Cat("scythe::ValidityMask{.validity_=", m.bits_,
+                               "}");
   }
 };

@@ -76,7 +76,7 @@ template <>
 struct pulse::Stringify<scythe::Arena> {
   static std::string ToString(const scythe::Arena& a) {
     return pulse::strings::Cat(
-        "Arena{.curr_=", static_cast<const void*>(a.curr_),
+        "scythe::Arena{.curr_=", static_cast<const void*>(a.curr_),
         ",.end_=", static_cast<const void*>(a.end_),
         ",.curr_block_=", a.curr_block_, ",.block_size_=", a.block_size_,
         ",.blocks_=", a.blocks_, ",.oversized_blocks_=", a.oversized_blocks_,

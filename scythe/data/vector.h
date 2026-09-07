@@ -84,22 +84,23 @@ class Vector {
 template <>
 struct pulse::Stringify<scythe::internal::NoArena> {
   static std::string ToString(const scythe::internal::NoArena&) {
-    return "NoArena{}";
+    return "scythe::internal::NoArena{}";
   }
 };
 
 template <scythe::PhysicalType P>
 struct pulse::Stringify<scythe::internal::FlatStorage<P>> {
   static std::string ToString(const scythe::internal::FlatStorage<P>& s) {
-    return pulse::strings::Cat("FlatStorage{.buffer=", s.buffer,
-                               ",.view=", s.view, ",.mask=", s.mask, "}");
+    return pulse::strings::Cat(
+        "scythe::internal::FlatStorage{.buffer=", s.buffer, ",.view=", s.view,
+        ",.mask=", s.mask, "}");
   }
 };
 
 template <scythe::PhysicalType P>
 struct pulse::Stringify<scythe::Vector<P>> {
   static std::string ToString(const scythe::Vector<P>& vec) {
-    return pulse::strings::Cat("Vector<", P, ">{.size_=", vec.size_,
+    return pulse::strings::Cat("scythe::Vector<", P, ">{.size_=", vec.size_,
                                ",.storage_=", vec.storage_,
                                ",.arena_=", vec.arena_, "}");
   }

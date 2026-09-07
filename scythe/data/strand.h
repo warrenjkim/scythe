@@ -108,15 +108,17 @@ class Strand {
 template <>
 struct pulse::Stringify<scythe::internal::SmallStrand> {
   static std::string ToString(const scythe::internal::SmallStrand& s) {
-    return pulse::strings::Cat("SmallStrand{.size=", s.size, ",.data=\"",
-                               std::string_view(s.data, s.size), "\"}");
+    return pulse::strings::Cat("scythe::internal::SmallStrand{.size=", s.size,
+                               ",.data=\"", std::string_view(s.data, s.size),
+                               "\"}");
   }
 };
 
 template <>
 struct pulse::Stringify<scythe::internal::LargeStrand> {
   static std::string ToString(const scythe::internal::LargeStrand& s) {
-    return pulse::strings::Cat("LargeStrand{.size=", s.size, ",.prefix=\"",
+    return pulse::strings::Cat("scythe::internal::LargeStrand{.size=", s.size,
+                               ",.prefix=\"",
                                std::string_view(s.prefix, sizeof(s.prefix)),
                                "\",.ptr=\"", s.ptr, "\"}");
   }
@@ -125,7 +127,8 @@ struct pulse::Stringify<scythe::internal::LargeStrand> {
 template <>
 struct pulse::Stringify<scythe::Strand> {
   static std::string ToString(const scythe::Strand& s) {
-    return s.Inlined() ? pulse::strings::Cat("Strand{.sso_=", s.sso_, "}")
-                       : pulse::strings::Cat("Strand{.str_=", s.str_, "}");
+    return s.Inlined()
+               ? pulse::strings::Cat("scythe::Strand{.sso_=", s.sso_, "}")
+               : pulse::strings::Cat("scythe::Strand{.str_=", s.str_, "}");
   }
 };

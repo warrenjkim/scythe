@@ -83,7 +83,7 @@ template <>
 struct pulse::Stringify<scythe::BitSet> {
   static std::string ToString(const scythe::BitSet& b) {
     std::string result =
-        pulse::strings::Cat("BitSet{.size_=", b.size_, ",.bits_=");
+        pulse::strings::Cat("scythe::BitSet{.size_=", b.size_, ",.bits_=");
     result.reserve(result.size() + b.size_);
 
     for (size_t i = 0; i < b.size_; i++) {

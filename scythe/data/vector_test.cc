@@ -126,13 +126,13 @@ TEST(VectorStringifyTest, NonVarcharReportsSizeStorageAndNoArena) {
       pulse::ToString(Vector<PhysicalType::kInt64>(
           MakeFilledBuffer<PhysicalType::kInt64>({10, 20}), 2)),
       MatchesRegex(pulse::strings::Cat(
-          R"(Vector<)", PhysicalType::kInt64,
-          R"(>\{\.size_=2,\.storage_=FlatStorage\{\.buffer=)",
-          R"(RefCounted<scythe::AlignedBuffer>\{\.ptr=)", kAddress,
-          R"(,\.count=1\},\.view=BufferView<)", PhysicalType::kInt64,
+          R"(scythe::Vector<)", PhysicalType::kInt64,
+          R"(>\{\.size_=2,\.storage_=scythe::internal::FlatStorage\{\.buffer=)",
+          R"(scythe::RefCounted<scythe::AlignedBuffer>\{\.ptr=)", kAddress,
+          R"(,\.count=1\},\.view=scythe::BufferView<)", PhysicalType::kInt64,
           R"(>\{\.data=\{10,20\},\.count=2\},\.mask=)",
-          R"(ValidityMask\{\.validity_=BitSet\{\.size_=2,\.bits_=11\}\}\},)",
-          R"(\.arena_=NoArena\{\}\})")));
+          R"(scythe::ValidityMask\{\.validity_=scythe::BitSet\{\.size_=2,\.bits_=11\}\}\},)",
+          R"(\.arena_=scythe::internal::NoArena\{\}\})")));
 }
 
 TEST(VectorStringifyTest, VarcharReportsRefCountedArenaNotNoArena) {
@@ -142,11 +142,12 @@ TEST(VectorStringifyTest, VarcharReportsRefCountedArenaNotNoArena) {
       pulse::ToString(Vector<PhysicalType::kVarchar>(buffer, arena, 1));
 
   EXPECT_THAT(printed, ContainsRegex(R"(\.size_=1)"));
-  EXPECT_THAT(printed, ContainsRegex(R"(\.mask=ValidityMask\{)"));
-  EXPECT_THAT(printed, ContainsRegex(pulse::strings::Cat(
-                           R"(\.arena_=RefCounted<scythe::Arena>\{\.ptr=)",
-                           kAddress, R"(,\.count=[0-9]+\})")));
-  EXPECT_THAT(printed, Not(ContainsRegex(R"(NoArena\{\})")));
+  EXPECT_THAT(printed, ContainsRegex(R"(\.mask=scythe::ValidityMask\{)"));
+  EXPECT_THAT(printed,
+              ContainsRegex(pulse::strings::Cat(
+                  R"(\.arena_=scythe::RefCounted<scythe::Arena>\{\.ptr=)",
+                  kAddress, R"(,\.count=[0-9]+\})")));
+  EXPECT_THAT(printed, Not(ContainsRegex(R"(scythe::internal::NoArena\{\})")));
 }
 
 TEST(VectorStringifyTest, ReflectsFlatStorageValuesInOrder) {

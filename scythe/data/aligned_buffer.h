@@ -61,7 +61,7 @@ template <>
 struct pulse::Stringify<scythe::AlignedBuffer> {
   static std::string ToString(const scythe::AlignedBuffer& b) {
     return pulse::strings::Cat(
-        "AlignedBuffer{.data_=", static_cast<const void*>(b.data()),
+        "scythe::AlignedBuffer{.data_=", static_cast<const void*>(b.data()),
         ",.size_=", b.size(), "}");
   }
 };

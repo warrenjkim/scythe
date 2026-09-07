@@ -90,9 +90,10 @@ TEST(AlignedBufferTest, MoveAssignmentTransfersOwnershipAndFreesPrevious) {
 }
 
 TEST(AlignedBufferStringifyTest, Stringify) {
-  EXPECT_THAT(pulse::ToString(AlignedBuffer(128)),
-              MatchesRegex(pulse::strings::Cat(R"(AlignedBuffer\{\.data_=)",
-                                               kAddress, R"(,\.size_=128\})")));
+  EXPECT_THAT(
+      pulse::ToString(AlignedBuffer(128)),
+      MatchesRegex(pulse::strings::Cat(R"(scythe::AlignedBuffer\{\.data_=)",
+                                       kAddress, R"(,\.size_=128\})")));
 }
 
 }  // namespace
