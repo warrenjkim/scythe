@@ -114,6 +114,16 @@ cc_test(
 )
 
 cc_library(
+    name = "storage_args",
+    hdrs = ["storage_args.h"],
+    deps = [
+        ":type_traits",
+        ":validity_mask",
+        "//scythe/schema:types",
+    ],
+)
+
+cc_library(
     name = "strand",
     hdrs = ["strand.h"],
     deps = [
@@ -190,6 +200,7 @@ cc_library(
         ":arena",
         ":buffer_view",
         ":ref_counted",
+        ":storage_args",
         ":strand",
         ":type_traits",
         ":validity_mask",

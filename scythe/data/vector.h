@@ -11,6 +11,7 @@
 #include "scythe/data/arena.h"
 #include "scythe/data/buffer_view.h"
 #include "scythe/data/ref_counted.h"
+#include "scythe/data/storage_args.h"
 #include "scythe/data/type_traits.h"
 #include "scythe/data/validity_mask.h"
 #include "scythe/schema/types.h"
@@ -63,6 +64,12 @@ class Vector {
 
   ValueType GetValue(size_t row) const { return storage_.view.data[row]; }
 
+  internal::FlatStorageArgs<P> FlatArgs() const {
+    return internal::FlatStorageArgs<P>{
+        .values = {storage_.view.data, storage_.view.count},
+        .mask = storage_.mask};
+  }
+
  private:
   friend struct pulse::Stringify<Vector<P>>;
   friend struct pulse::Stringify<internal::FlatStorage<P>>;
@@ -75,6 +82,7 @@ class Vector {
   }
 
   size_t size_;
+  // TODO(other storage types)
   internal::FlatStorage<P> storage_;
   [[no_unique_address]] internal::ArenaSlot<P> arena_;
 };
