@@ -136,6 +136,28 @@ cc_test(
 )
 
 cc_library(
+    name = "validity_mask",
+    hdrs = ["validity_mask.h"],
+    deps = [
+        ":bit_set",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_test(
+    name = "validity_mask_test",
+    srcs = ["validity_mask_test.cc"],
+    deps = [
+        ":validity_mask",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_library(
     name = "vector",
     hdrs = ["vector.h"],
     deps = [
