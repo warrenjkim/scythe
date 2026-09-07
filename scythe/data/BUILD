@@ -47,6 +47,27 @@ cc_test(
 )
 
 cc_library(
+    name = "bit_set",
+    hdrs = ["bit_set.h"],
+    deps = [
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_test(
+    name = "bit_set_test",
+    srcs = ["bit_set_test.cc"],
+    deps = [
+        ":bit_set",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_library(
     name = "buffer_view",
     hdrs = ["buffer_view.h"],
     deps = [
