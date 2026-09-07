@@ -21,6 +21,10 @@ class ValidityMask {
 
   void SetNull(size_t row) { bits_.Unset(row); }
 
+  bool AllValid() const { return bits_.Count() == bits_.size(); }
+
+  bool AllNull() const { return bits_.Count() == 0; }
+
   void SetAllValid() { bits_.SetAll(); }
 
   void SetAllNull() { bits_.ClearAll(); }

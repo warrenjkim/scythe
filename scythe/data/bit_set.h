@@ -29,7 +29,7 @@ class BitSet {
     std::fill(bits_.begin(), bits_.end(), UINT64_MAX);
 
     if (size_ % kBitsPerWord != 0) {
-      bits_.back() = (uint64_t{1} << size_ % kBitsPerWord) - 1;
+      bits_.back() = (uint64_t{1} << (size_ % kBitsPerWord)) - 1;
     }
   }
 
@@ -65,6 +65,8 @@ class BitSet {
 
     return count;
   }
+
+  size_t size() const { return size_; }
 
  private:
   friend struct pulse::Stringify<BitSet>;

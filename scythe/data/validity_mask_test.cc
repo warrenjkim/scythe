@@ -15,11 +15,8 @@ using ::testing::Eq;
 TEST(ValidityMaskTest, InitiallyValid) {
   ValidityMask mask(10);
 
-  for (size_t i = 0; i < 10; i++) {
-    EXPECT_TRUE(mask.IsValid(i));
-    EXPECT_FALSE(mask.IsNull(i));
-  }
-
+  EXPECT_TRUE(mask.AllValid());
+  EXPECT_FALSE(mask.AllNull());
   EXPECT_THAT(mask.CountValid(), Eq(10u));
 }
 
@@ -50,11 +47,7 @@ TEST(ValidityMaskTest, SetAllValid) {
   mask.SetNull(7);
   mask.SetAllValid();
 
-  for (size_t i = 0; i < 10; i++) {
-    EXPECT_TRUE(mask.IsValid(i));
-  }
-
-  EXPECT_THAT(mask.CountValid(), Eq(10u));
+  EXPECT_TRUE(mask.AllValid());
 }
 
 TEST(ValidityMaskTest, SetAllNull) {
@@ -62,11 +55,7 @@ TEST(ValidityMaskTest, SetAllNull) {
 
   mask.SetAllNull();
 
-  for (size_t i = 0; i < 10; i++) {
-    EXPECT_TRUE(mask.IsNull(i));
-  }
-
-  EXPECT_THAT(mask.CountValid(), Eq(0u));
+  EXPECT_TRUE(mask.AllNull());
 }
 
 TEST(ValidityMaskTest, And) {
