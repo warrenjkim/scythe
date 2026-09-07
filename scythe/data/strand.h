@@ -49,9 +49,9 @@ class Strand {
   }
 
   // NOTE: We can read `size` through either.
-  constexpr uint32_t Size() const { return sso_.size; }
+  constexpr uint32_t size() const { return sso_.size; }
 
-  constexpr bool Inlined() const { return Size() <= kInlineCapacity; }
+  constexpr bool Inlined() const { return size() <= kInlineCapacity; }
 
   // NOTE: Always assume the returned pointer is only valid if the underlying
   // data does not move.
@@ -59,7 +59,7 @@ class Strand {
     return Inlined() ? sso_.data : str_.ptr;
   }
 
-  constexpr std::string_view string_view() const { return {Data(), Size()}; }
+  constexpr std::string_view string_view() const { return {Data(), size()}; }
 
   friend bool operator==(const Strand& lhs, const Strand& rhs) {
     if (Key(lhs) != Key(rhs)) {

@@ -77,7 +77,7 @@ TEST(ArenaTest, StoreRoundTripsStrings) {
        }) {
     const Strand actual = arena.Store(/*bytes=*/expected);
 
-    EXPECT_THAT(actual.Size(), Eq(expected.size()));
+    EXPECT_THAT(actual.size(), Eq(expected.size()));
     EXPECT_THAT(actual.string_view(), Eq(expected));
   }
 }
@@ -102,7 +102,7 @@ TEST(ArenaTest, StoreIsBinarySafe) {
 
   const Strand actual = arena.Store(/*bytes=*/expected);
 
-  EXPECT_THAT(actual.Size(), Eq(expected.size()));
+  EXPECT_THAT(actual.size(), Eq(expected.size()));
   EXPECT_THAT(actual.string_view(), Eq(expected));
 }
 

@@ -1,12 +1,10 @@
 #include "scythe/data/strand.h"
 
 #include <string>
-#include <string_view>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "pulse/core/stringify.h"
-#include "pulse/strings/cat.h"
 
 namespace scythe {
 
@@ -18,12 +16,9 @@ static_assert(Strand::kInlineCapacity == 12,
 
 using ::testing::Eq;
 using ::testing::IsTrue;
-using ::testing::MatchesRegex;
 using ::testing::TestParamInfo;
 using ::testing::TestWithParam;
 using ::testing::ValuesIn;
-
-inline constexpr std::string_view kAddress = R"re(0x[0-9a-f]+)re";
 
 struct StrandSizeTestCase {
   std::string name;
@@ -37,7 +32,7 @@ TEST_P(StrandSizeTest, InlinedFlagAndRoundTrip) {
   const auto& [name, value, expect_inlined] = GetParam();
   Strand s(value.data(), value.size());
   EXPECT_THAT(s.Inlined(), Eq(expect_inlined));
-  EXPECT_THAT(s.Size(), Eq(value.size()));
+  EXPECT_THAT(s.size(), Eq(value.size()));
   EXPECT_THAT(s.string_view(), Eq(value));
   if (!expect_inlined) {
     EXPECT_THAT(s.Data(), Eq(value.data()));
