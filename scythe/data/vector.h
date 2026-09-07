@@ -12,6 +12,7 @@
 #include "scythe/data/buffer_view.h"
 #include "scythe/data/ref_counted.h"
 #include "scythe/data/type_traits.h"
+#include "scythe/data/validity_mask.h"
 #include "scythe/schema/types.h"
 
 namespace scythe {
@@ -22,6 +23,7 @@ template <PhysicalType P>
 struct FlatStorage {
   RefCounted<AlignedBuffer> buffer;
   BufferView<P> view;
+  ValidityMask mask;
 };
 
 struct NoArena {};
@@ -57,6 +59,8 @@ class Vector {
 
   size_t size() const { return size_; }
 
+  bool IsValid(size_t row) const { return storage_.mask.IsValid(row); }
+
   ValueType GetValue(size_t row) const { return storage_.view.data[row]; }
 
  private:
@@ -66,7 +70,8 @@ class Vector {
   static internal::FlatStorage<P> MakeStorage(RefCounted<AlignedBuffer> values,
                                               size_t size) {
     BufferView<P> view(*values, size);
-    return internal::FlatStorage<P>{.buffer = std::move(values), .view = view};
+    return internal::FlatStorage<P>{
+        .buffer = std::move(values), .view = view, .mask = ValidityMask(size)};
   }
 
   size_t size_;
@@ -87,7 +92,7 @@ template <scythe::PhysicalType P>
 struct pulse::Stringify<scythe::internal::FlatStorage<P>> {
   static std::string ToString(const scythe::internal::FlatStorage<P>& s) {
     return pulse::strings::Cat("FlatStorage{.buffer=", s.buffer,
-                               ",.view=", s.view, "}");
+                               ",.view=", s.view, ",.mask=", s.mask, "}");
   }
 };
 

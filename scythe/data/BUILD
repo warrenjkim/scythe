@@ -167,6 +167,7 @@ cc_library(
         ":ref_counted",
         ":strand",
         ":type_traits",
+        ":validity_mask",
         "//scythe/schema:types",
         "@pulse//pulse/core:stringify",
         "@pulse//pulse/strings:cat",

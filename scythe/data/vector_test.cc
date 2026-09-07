@@ -76,6 +76,15 @@ TEST(VectorTest, ExposesSizeAndValuesByRow) {
   EXPECT_EQ(vec.GetValue(3), 40);
 }
 
+TEST(VectorTest, InitiallyAllValuesAreValid) {
+  Vector<PhysicalType::kInt64> vec(
+      MakeFilledBuffer<PhysicalType::kInt64>({10, 20, 30}), 3);
+
+  for (size_t i = 0; i < vec.size(); ++i) {
+    EXPECT_TRUE(vec.IsValid(i));
+  }
+}
+
 TEST(VectorTest, SizeCanBeLessThanBufferCapacity) {
   constexpr size_t kCapacity = 1024;
   constexpr size_t kRows = 3;
@@ -113,15 +122,17 @@ TEST(VectorTest, VarcharLongStringOwnedByArena) {
 }
 
 TEST(VectorStringifyTest, NonVarcharReportsSizeStorageAndNoArena) {
-  EXPECT_THAT(pulse::ToString(Vector<PhysicalType::kInt64>(
-                  MakeFilledBuffer<PhysicalType::kInt64>({10, 20}), 2)),
-              MatchesRegex(pulse::strings::Cat(
-                  R"(Vector<)", PhysicalType::kInt64,
-                  R"(>\{\.size_=2,\.storage_=FlatStorage\{\.buffer=)",
-                  R"(RefCounted<scythe::AlignedBuffer>\{\.ptr=)", kAddress,
-                  R"(,\.count=1\},\.view=BufferView<)", PhysicalType::kInt64,
-                  R"(>\{\.data=\{10,20\},\.count=2\}\},)",
-                  R"(\.arena_=NoArena\{\}\})")));
+  EXPECT_THAT(
+      pulse::ToString(Vector<PhysicalType::kInt64>(
+          MakeFilledBuffer<PhysicalType::kInt64>({10, 20}), 2)),
+      MatchesRegex(pulse::strings::Cat(
+          R"(Vector<)", PhysicalType::kInt64,
+          R"(>\{\.size_=2,\.storage_=FlatStorage\{\.buffer=)",
+          R"(RefCounted<scythe::AlignedBuffer>\{\.ptr=)", kAddress,
+          R"(,\.count=1\},\.view=BufferView<)", PhysicalType::kInt64,
+          R"(>\{\.data=\{10,20\},\.count=2\},\.mask=)",
+          R"(ValidityMask\{\.validity_=BitSet\{\.size_=2,\.bits_=11\}\}\},)",
+          R"(\.arena_=NoArena\{\}\})")));
 }
 
 TEST(VectorStringifyTest, VarcharReportsRefCountedArenaNotNoArena) {
@@ -131,6 +142,7 @@ TEST(VectorStringifyTest, VarcharReportsRefCountedArenaNotNoArena) {
       pulse::ToString(Vector<PhysicalType::kVarchar>(buffer, arena, 1));
 
   EXPECT_THAT(printed, ContainsRegex(R"(\.size_=1)"));
+  EXPECT_THAT(printed, ContainsRegex(R"(\.mask=ValidityMask\{)"));
   EXPECT_THAT(printed, ContainsRegex(pulse::strings::Cat(
                            R"(\.arena_=RefCounted<scythe::Arena>\{\.ptr=)",
                            kAddress, R"(,\.count=[0-9]+\})")));
