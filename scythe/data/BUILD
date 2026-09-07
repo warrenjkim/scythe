@@ -90,6 +90,30 @@ cc_library(
 )
 
 cc_library(
+    name = "selection_vector",
+    hdrs = ["selection_vector.h"],
+    deps = [
+        ":aligned_buffer",
+        ":ref_counted",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_test(
+    name = "selection_vector_test",
+    srcs = ["selection_vector_test.cc"],
+    deps = [
+        ":aligned_buffer",
+        ":selection_vector",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "@pulse//pulse/core:stringify",
+        "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_library(
     name = "strand",
     hdrs = ["strand.h"],
     deps = [
