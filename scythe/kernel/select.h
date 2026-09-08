@@ -130,7 +130,7 @@ struct pulse::Stringify<scythe::SelectCompareVectors<P, Op>> {
     return pulse::strings::Cat(
         "scythe::SelectCompareVectors<", P, ",", pulse::TypeName<Op>(),
         ">{.rhs=", static_cast<const void*>(k.rhs.data()),
-        ",.rhs_size=", k.rhs.size(), ",.rhs_mask=", pulse::ToString(k.rhs_mask),
+        ",.rhs_size=", k.rhs.size(), ",.rhs_mask=", k.rhs_mask,
         ",.out=", static_cast<const void*>(k.out), "}");
   }
 };
