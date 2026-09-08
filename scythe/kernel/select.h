@@ -8,6 +8,7 @@
 #include "pulse/core/stringify.h"
 #include "scythe/data/selection_vector.h"
 #include "scythe/data/type_traits.h"
+#include "scythe/data/validity_mask.h"
 #include "scythe/schema/types.h"
 
 namespace scythe {
@@ -82,7 +83,7 @@ struct SelectCompareVectors {
   void operator()(const Args& args) const {
     uint32_t* dest = out->data();
     size_t n = 0;
-    if (args.mask.AllValid()) {
+    if (args.mask.AllValid() && rhs_mask.AllValid()) {
       for (size_t i = 0; i < args.values.size(); i++) {
         dest[n] = static_cast<uint32_t>(i);
         n += Op{}(args.values[i], rhs[i]);
@@ -90,7 +91,8 @@ struct SelectCompareVectors {
     } else {
       for (size_t i = 0; i < args.values.size(); i++) {
         dest[n] = static_cast<uint32_t>(i);
-        n += (Op{}(args.values[i], rhs[i]) && args.mask.IsValid(i));
+        n += (Op{}(args.values[i], rhs[i]) && args.mask.IsValid(i) &&
+              rhs_mask.IsValid(i));
       }
     }
 
@@ -98,6 +100,7 @@ struct SelectCompareVectors {
   }
 
   std::span<const ValueType> rhs;
+  const ValidityMask& rhs_mask;
   SelectionVector* out;
 };
 
@@ -124,8 +127,10 @@ struct pulse::Stringify<scythe::SelectCompareConstant<P, Op>> {
 template <scythe::PhysicalType P, typename Op>
 struct pulse::Stringify<scythe::SelectCompareVectors<P, Op>> {
   static std::string ToString(const scythe::SelectCompareVectors<P, Op>& k) {
-    return pulse::strings::Cat("scythe::SelectCompareVectors<", P, ",",
-                               pulse::TypeName<Op>(), ">{.rhs=", k.rhs,
-                               ",.out=", static_cast<const void*>(k.out), "}");
+    return pulse::strings::Cat(
+        "scythe::SelectCompareVectors<", P, ",", pulse::TypeName<Op>(),
+        ">{.rhs=", static_cast<const void*>(k.rhs.data()),
+        ",.rhs_size=", k.rhs.size(), ",.rhs_mask=", pulse::ToString(k.rhs_mask),
+        ",.out=", static_cast<const void*>(k.out), "}");
   }
 };

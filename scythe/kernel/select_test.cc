@@ -220,27 +220,58 @@ TEST(SelectWhereTest, NullRowFailsPredicate) {
 
 TEST(SelectCompareVectorsTest, ComparesRows) {
   TestInput<PhysicalType::kInt32> input({5, 12, 20, 7});
-  const std::vector<int32_t> rhs = {10, 10, 5, 100};
+  TestInput<PhysicalType::kInt32> rhs({10, 10, 5, 100});
   SelectionVector selection_vector(input.size());
 
   SelectCompareVectors<PhysicalType::kInt32, std::less<>>{
-      .rhs = std::span<const int32_t>(rhs),
+      .rhs = rhs.args().values,
+      .rhs_mask = rhs.mask(),
       .out = &selection_vector}(input.args());
 
   EXPECT_THAT(selection_vector.indices(), ElementsAre(0, 3));
 }
 
-TEST(SelectCompareVectorsTest, NullRowFailsPredicate) {
+TEST(SelectCompareVectorsTest, NullLeftRowFailsPredicate) {
   TestInput<PhysicalType::kInt32> input({5, 12, 20, 7});
   input.mask().SetNull(0);
-  const std::vector<int32_t> rhs = {10, 10, 5, 100};
+  TestInput<PhysicalType::kInt32> rhs({10, 10, 5, 100});
   SelectionVector selection_vector(input.size());
 
   SelectCompareVectors<PhysicalType::kInt32, std::less<>>{
-      .rhs = std::span<const int32_t>(rhs),
+      .rhs = rhs.args().values,
+      .rhs_mask = rhs.mask(),
       .out = &selection_vector}(input.args());
 
   EXPECT_THAT(selection_vector.indices(), ElementsAre(3));
+}
+
+TEST(SelectCompareVectorsTest, NullRightRowFailsPredicate) {
+  TestInput<PhysicalType::kInt32> input({5, 12, 20, 7});
+  TestInput<PhysicalType::kInt32> rhs({10, 10, 5, 100});
+  rhs.mask().SetNull(0);  // 5 < 10 would otherwise match
+  SelectionVector selection_vector(input.size());
+
+  SelectCompareVectors<PhysicalType::kInt32, std::less<>>{
+      .rhs = rhs.args().values,
+      .rhs_mask = rhs.mask(),
+      .out = &selection_vector}(input.args());
+
+  EXPECT_THAT(selection_vector.indices(), ElementsAre(3));
+}
+
+TEST(SelectCompareVectorsTest, NullOnBothSidesOfDifferentRows) {
+  TestInput<PhysicalType::kInt32> input({5, 12, 20, 7});
+  input.mask().SetNull(0);
+  TestInput<PhysicalType::kInt32> rhs({10, 10, 5, 100});
+  rhs.mask().SetNull(3);
+  SelectionVector selection_vector(input.size());
+
+  SelectCompareVectors<PhysicalType::kInt32, std::less<>>{
+      .rhs = rhs.args().values,
+      .rhs_mask = rhs.mask(),
+      .out = &selection_vector}(input.args());
+
+  EXPECT_THAT(selection_vector.count(), Eq(0));
 }
 
 TEST(SelectPredicateTest, Stringify) {
@@ -272,17 +303,20 @@ TEST(SelectCompareConstantTest, Stringify) {
 
 TEST(SelectCompareVectorsTest, Stringify) {
   SelectionVector selection_vector(4);
-  const std::vector<int64_t> rhs = {10, 20, 30};
+  TestInput<PhysicalType::kInt64> rhs({10, 20, 30});
 
   const SelectCompareVectors<PhysicalType::kInt64, std::less<>> kernel{
-      .rhs = std::span<const int64_t>(rhs), .out = &selection_vector};
+      .rhs = rhs.args().values,
+      .rhs_mask = rhs.mask(),
+      .out = &selection_vector};
 
   EXPECT_THAT(
       pulse::ToString(kernel),
       MatchesRegex(pulse::strings::Cat(
           R"re(scythe::SelectCompareVectors<scythe::PhysicalType::kInt64,)re",
-          R"re(std::less<void>>\{\.rhs=std::span<int64_t>\{10,20,30\},\.out=)re",
-          kAddress, R"re(\})re")));
+          R"re(std::less<void>>\{\.rhs=)re", kAddress, R"re(,\.rhs_size=3)re",
+          R"re(,\.rhs_mask=scythe::ValidityMask{.validity_=scythe::BitSet{.size_=3,.bits_=111}})re",
+          R"re(,\.out=)re", kAddress, R"re(\})re")));
 }
 
 }  // namespace
