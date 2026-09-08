@@ -154,6 +154,7 @@ cc_test(
         "//scythe/schema:types",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
+        "@pulse//pulse/core:demangle",
         "@pulse//pulse/core:stringify",
         "@pulse//pulse/strings:cat",
     ],

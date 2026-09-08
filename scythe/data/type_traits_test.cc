@@ -178,7 +178,7 @@ INSTANTIATE_TEST_SUITE_P(
          .byte_width = 2},
         {.name = "Int32",
          .type = PhysicalType::kInt32,
-         .cpp_type = "int32_t",
+         .cpp_type = "int",
          .fixed_width = true,
          .byte_width = 4},
         {.name = "Int64",
