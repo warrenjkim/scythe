@@ -72,8 +72,7 @@ cc_library(
     hdrs = ["buffer_view.h"],
     deps = [
         ":aligned_buffer",
-        ":type_traits",
-        "//scythe/schema:types",
+        ":physical_types",
         "@pulse//pulse/core:stringify",
         "@pulse//pulse/strings:cat",
     ],
@@ -117,9 +116,8 @@ cc_library(
     name = "storage_args",
     hdrs = ["storage_args.h"],
     deps = [
-        ":type_traits",
+        ":physical_types",
         ":validity_mask",
-        "//scythe/schema:types",
     ],
 )
 
@@ -145,28 +143,24 @@ cc_test(
 )
 
 cc_library(
-    name = "type_traits",
-    hdrs = ["type_traits.h"],
+    name = "physical_types",
+    hdrs = ["physical_types.h"],
     deps = [
         ":strand",
-        "//scythe/schema:types",
         "@pulse//pulse/core:stringify",
-        "@pulse//pulse/strings:cat",
+        "@pulse//pulse/core:type_list",
     ],
 )
 
 cc_test(
-    name = "type_traits_test",
-    srcs = ["type_traits_test.cc"],
+    name = "physical_types_test",
+    srcs = ["physical_types_test.cc"],
     deps = [
+        ":physical_types",
         ":strand",
-        ":type_traits",
-        "//scythe/schema:types",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
-        "@pulse//pulse/core:demangle",
         "@pulse//pulse/core:stringify",
-        "@pulse//pulse/strings:cat",
     ],
 )
 
@@ -199,12 +193,11 @@ cc_library(
         ":aligned_buffer",
         ":arena",
         ":buffer_view",
+        ":physical_types",
         ":ref_counted",
         ":storage_args",
         ":strand",
-        ":type_traits",
         ":validity_mask",
-        "//scythe/schema:types",
         "@pulse//pulse/core:stringify",
         "@pulse//pulse/strings:cat",
     ],
@@ -216,11 +209,10 @@ cc_test(
     deps = [
         ":aligned_buffer",
         ":arena",
+        ":physical_types",
         ":ref_counted",
         ":strand",
-        ":type_traits",
         ":vector",
-        "//scythe/schema:types",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@pulse//pulse/core:stringify",

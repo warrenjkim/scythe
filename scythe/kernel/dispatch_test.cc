@@ -8,12 +8,11 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "scythe/data/aligned_buffer.h"
+#include "scythe/data/physical_types.h"
 #include "scythe/data/ref_counted.h"
 #include "scythe/data/selection_vector.h"
-#include "scythe/data/type_traits.h"
 #include "scythe/data/vector.h"
 #include "scythe/kernel/select.h"
-#include "scythe/schema/types.h"
 
 namespace scythe {
 
@@ -36,10 +35,9 @@ struct Inspect {
   }
 };
 
-template <PhysicalType P>
-Vector<P> MakeVector(
-    const std::vector<typename PhysicalTypeTraits<P>::CppType>& values) {
-  using ValueType = typename PhysicalTypeTraits<P>::CppType;
+template <PhysicalTag P>
+Vector<P> MakeVector(const std::vector<typename P::CppType>& values) {
+  using ValueType = typename P::CppType;
   auto buffer =
       MakeRefCounted<AlignedBuffer>(values.size() * sizeof(ValueType));
   std::memcpy(buffer->data(), values.data(), values.size() * sizeof(ValueType));
@@ -47,36 +45,32 @@ Vector<P> MakeVector(
 }
 
 TEST(DispatchTest, SelectCompareConstant) {
-  Vector<PhysicalType::kInt32> vec =
-      MakeVector<PhysicalType::kInt32>({5, 12, 20, 7, 30});
+  Vector<physical::Int32> vec = MakeVector<physical::Int32>({5, 12, 20, 7, 30});
   SelectionVector selection_vector(vec.size());
 
-  Dispatch(vec, SelectCompareConstant<PhysicalType::kInt32, std::less<>>{
+  Dispatch(vec, SelectCompareConstant<physical::Int32, std::less<>>{
                     .rhs = 10, .out = &selection_vector});
 
   EXPECT_THAT(selection_vector.indices(), ElementsAre(0, 3));
 }
 
 TEST(DispatchTest, ForwardsKernelReturnValue) {
-  Vector<PhysicalType::kInt32> vec =
-      MakeVector<PhysicalType::kInt32>({5, 12, 20});
+  Vector<physical::Int32> vec = MakeVector<physical::Int32>({5, 12, 20});
 
   EXPECT_THAT(Dispatch(vec, CountRows{}), Eq(3));
 }
 
 TEST(DispatchTest, ArgsExposeVectorContents) {
-  Vector<PhysicalType::kInt32> vec =
-      MakeVector<PhysicalType::kInt32>({5, 12, 20});
+  Vector<physical::Int32> vec = MakeVector<physical::Int32>({5, 12, 20});
 
   EXPECT_THAT(Dispatch(vec, Inspect{}), ElementsAre(5, 12, 20));
 }
 
 TEST(DispatchTest, AcceptsKernelByLvalue) {
-  Vector<PhysicalType::kInt32> vec =
-      MakeVector<PhysicalType::kInt32>({5, 12, 20, 7, 30});
+  Vector<physical::Int32> vec = MakeVector<physical::Int32>({5, 12, 20, 7, 30});
   SelectionVector selection_vector(vec.size());
 
-  SelectCompareConstant<PhysicalType::kInt32, std::greater<>> kernel{
+  SelectCompareConstant<physical::Int32, std::greater<>> kernel{
       .rhs = 10, .out = &selection_vector};
   Dispatch(vec, kernel);
 

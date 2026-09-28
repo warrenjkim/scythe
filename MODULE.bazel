@@ -13,7 +13,7 @@ git_override(
 bazel_dep(name = "pulse", version = "1.0.0")
 git_override(
     module_name = "pulse",
-    commit = "809518e7b5d0b2e091ba6994a69961802c824d11",
+    commit = "7b68d02914b992f929219053d5b96e1d9552167e",
     remote = "https://github.com/warrenjkim/pulse.git",
 )
 

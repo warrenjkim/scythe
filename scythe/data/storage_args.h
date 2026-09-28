@@ -2,9 +2,8 @@
 
 #include <span>
 
-#include "scythe/data/type_traits.h"
+#include "scythe/data/physical_types.h"
 #include "scythe/data/validity_mask.h"
-#include "scythe/schema/types.h"
 
 // TODO(add more storage encodings)
 
@@ -12,9 +11,9 @@ namespace scythe {
 
 namespace internal {
 
-template <PhysicalType P>
+template <PhysicalTag P>
 struct FlatStorageArgs {
-  std::span<const typename PhysicalTypeTraits<P>::CppType> values;
+  std::span<const typename P::CppType> values;
   const ValidityMask& mask;
 };
 

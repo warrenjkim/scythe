@@ -13,10 +13,9 @@
 #include "pulse/strings/cat.h"
 #include "scythe/data/aligned_buffer.h"
 #include "scythe/data/arena.h"
+#include "scythe/data/physical_types.h"
 #include "scythe/data/ref_counted.h"
 #include "scythe/data/strand.h"
-#include "scythe/data/type_traits.h"
-#include "scythe/schema/types.h"
 
 namespace scythe {
 
@@ -30,10 +29,10 @@ using ::testing::SizeIs;
 inline constexpr std::string_view kAddress = R"re(0x[0-9a-f]+)re";
 
 // TODO(split into helper file)
-template <PhysicalType P>
+template <PhysicalTag P>
 RefCounted<AlignedBuffer> MakeFilledBuffer(
-    std::initializer_list<typename PhysicalTypeTraits<P>::CppType> values) {
-  using ValueType = typename PhysicalTypeTraits<P>::CppType;
+    std::initializer_list<typename P::CppType> values) {
+  using ValueType = typename P::CppType;
   auto buffer =
       MakeRefCounted<AlignedBuffer>(values.size() * sizeof(ValueType));
   auto* raw = reinterpret_cast<ValueType*>(buffer->data());
@@ -65,9 +64,9 @@ VarcharBuffer MakeFilledVarcharBuffer(
 
 TEST(VectorTest, ExposesSizeAndValuesByRow) {
   RefCounted<AlignedBuffer> buffer =
-      MakeFilledBuffer<PhysicalType::kInt64>({10, 20, 30, 40});
+      MakeFilledBuffer<physical::Int64>({10, 20, 30, 40});
 
-  Vector<PhysicalType::kInt64> vec(buffer, 4);
+  Vector<physical::Int64> vec(buffer, 4);
 
   EXPECT_EQ(vec.size(), 4u);
   EXPECT_EQ(vec.GetValue(0), 10);
@@ -77,8 +76,8 @@ TEST(VectorTest, ExposesSizeAndValuesByRow) {
 }
 
 TEST(VectorTest, InitiallyAllValuesAreValid) {
-  Vector<PhysicalType::kInt64> vec(
-      MakeFilledBuffer<PhysicalType::kInt64>({10, 20, 30}), 3);
+  Vector<physical::Int64> vec(MakeFilledBuffer<physical::Int64>({10, 20, 30}),
+                              3);
 
   for (size_t i = 0; i < vec.size(); ++i) {
     EXPECT_TRUE(vec.IsValid(i));
@@ -90,12 +89,12 @@ TEST(VectorTest, SizeCanBeLessThanBufferCapacity) {
   constexpr size_t kRows = 3;
   auto buffer = MakeRefCounted<AlignedBuffer>(kCapacity * sizeof(int32_t));
 
-  EXPECT_THAT(Vector<PhysicalType::kInt32>(buffer, kRows), SizeIs(kRows));
+  EXPECT_THAT(Vector<physical::Int32>(buffer, kRows), SizeIs(kRows));
 }
 
 TEST(VectorTest, SharedBufferKeepsBytesAliveAfterSourceHandleDrops) {
-  Vector<PhysicalType::kInt32> vec(
-      MakeFilledBuffer<PhysicalType::kInt32>({10, 20, 30}), 3);
+  Vector<physical::Int32> vec(MakeFilledBuffer<physical::Int32>({10, 20, 30}),
+                              3);
 
   EXPECT_EQ(vec.size(), 3u);
   EXPECT_EQ(vec.GetValue(0), 10);
@@ -105,26 +104,24 @@ TEST(VectorTest, SharedBufferKeepsBytesAliveAfterSourceHandleDrops) {
 
 TEST(VectorTest, VarcharInlineShortString) {
   auto [buffer, arena] = MakeFilledVarcharBuffer({"hi"});
-  EXPECT_EQ(Vector<PhysicalType::kVarchar>(buffer, arena, 1)
-                .GetValue(0)
-                .string_view(),
-            "hi");
+  EXPECT_EQ(
+      Vector<physical::Varchar>(buffer, arena, 1).GetValue(0).string_view(),
+      "hi");
 }
 
 TEST(VectorTest, VarcharLongStringOwnedByArena) {
   std::string long_str(40, 'x');
   auto [buffer, arena] = MakeFilledVarcharBuffer({long_str});
 
-  EXPECT_EQ(Vector<PhysicalType::kVarchar>(buffer, arena, 1)
-                .GetValue(0)
-                .string_view(),
-            long_str);
+  EXPECT_EQ(
+      Vector<physical::Varchar>(buffer, arena, 1).GetValue(0).string_view(),
+      long_str);
 }
 
 TEST(VectorStringifyTest, NonVarcharReportsSizeStorageAndNoArena) {
   EXPECT_THAT(
-      pulse::ToString(Vector<PhysicalType::kInt64>(
-          MakeFilledBuffer<PhysicalType::kInt64>({10, 20}), 2)),
+      pulse::ToString(Vector<physical::Int64>(
+          MakeFilledBuffer<physical::Int64>({10, 20}), 2)),
       MatchesRegex(pulse::strings::Cat(
           R"(scythe::Vector<)", PhysicalType::kInt64,
           R"(>\{\.size_=2,\.storage_=scythe::internal::FlatStorage\{\.buffer=)",
@@ -139,7 +136,7 @@ TEST(VectorStringifyTest, VarcharReportsRefCountedArenaNotNoArena) {
   auto [buffer, arena] = MakeFilledVarcharBuffer({"hi"});
 
   const std::string printed =
-      pulse::ToString(Vector<PhysicalType::kVarchar>(buffer, arena, 1));
+      pulse::ToString(Vector<physical::Varchar>(buffer, arena, 1));
 
   EXPECT_THAT(printed, ContainsRegex(R"(\.size_=1)"));
   EXPECT_THAT(printed, ContainsRegex(R"(\.mask=scythe::ValidityMask\{)"));
@@ -151,8 +148,8 @@ TEST(VectorStringifyTest, VarcharReportsRefCountedArenaNotNoArena) {
 }
 
 TEST(VectorStringifyTest, ReflectsFlatStorageValuesInOrder) {
-  EXPECT_THAT(pulse::ToString(Vector<PhysicalType::kInt32>(
-                  MakeFilledBuffer<PhysicalType::kInt32>({1, 2, 3}), 3)),
+  EXPECT_THAT(pulse::ToString(Vector<physical::Int32>(
+                  MakeFilledBuffer<physical::Int32>({1, 2, 3}), 3)),
               ContainsRegex(R"(\{\.data=\{1,2,3\},\.count=3\})"));
 }
 

@@ -6,17 +6,16 @@
 #include <string>
 
 #include "pulse/core/stringify.h"
+#include "scythe/data/physical_types.h"
 #include "scythe/data/selection_vector.h"
-#include "scythe/data/type_traits.h"
 #include "scythe/data/validity_mask.h"
-#include "scythe/schema/types.h"
 
 namespace scythe {
 
 // Writes the indices of rows satisfying `Pred(value)` into `out`.
 //
 // NOTE: Assumes `out` has enough capacity for at least `args.values.size()`.
-template <PhysicalType P, typename Pred>
+template <PhysicalTag P, typename Pred>
 struct SelectPredicate {
   template <typename Args>
   void operator()(const Args& args) const {
@@ -44,9 +43,9 @@ struct SelectPredicate {
 // `rhs` is a scalar constant.
 //
 // NOTE: Assumes `out` has enough capacity for at least `args.values.size()`.
-template <PhysicalType P, typename Op>
+template <PhysicalTag P, typename Op>
 struct SelectCompareConstant {
-  using ValueType = typename PhysicalTypeTraits<P>::CppType;
+  using ValueType = typename P::CppType;
 
   template <typename Args>
   void operator()(const Args& args) const {
@@ -75,9 +74,9 @@ struct SelectCompareConstant {
 //
 // NOTE: Assumes `rhs` and `args.values` have the same length, and that `out`
 // has capacity for at least `args.values.size()`.
-template <PhysicalType P, typename Op>
+template <PhysicalTag P, typename Op>
 struct SelectCompareVectors {
-  using ValueType = typename PhysicalTypeTraits<P>::CppType;
+  using ValueType = typename P::CppType;
 
   template <typename Args>
   void operator()(const Args& args) const {
@@ -106,29 +105,29 @@ struct SelectCompareVectors {
 
 }  // namespace scythe
 
-template <scythe::PhysicalType P, typename Pred>
+template <scythe::PhysicalTag P, typename Pred>
 struct pulse::Stringify<scythe::SelectPredicate<P, Pred>> {
   static std::string ToString(const scythe::SelectPredicate<P, Pred>& k) {
-    return pulse::strings::Cat("scythe::SelectPredicate<", P, ",",
+    return pulse::strings::Cat("scythe::SelectPredicate<", P::kId, ",",
                                pulse::TypeName<Pred>(),
                                ">{.out=", static_cast<const void*>(k.out), "}");
   }
 };
 
-template <scythe::PhysicalType P, typename Op>
+template <scythe::PhysicalTag P, typename Op>
 struct pulse::Stringify<scythe::SelectCompareConstant<P, Op>> {
   static std::string ToString(const scythe::SelectCompareConstant<P, Op>& k) {
-    return pulse::strings::Cat("scythe::SelectCompareConstant<", P, ",",
+    return pulse::strings::Cat("scythe::SelectCompareConstant<", P::kId, ",",
                                pulse::TypeName<Op>(), ">{.rhs=", k.rhs,
                                ",.out=", static_cast<const void*>(k.out), "}");
   }
 };
 
-template <scythe::PhysicalType P, typename Op>
+template <scythe::PhysicalTag P, typename Op>
 struct pulse::Stringify<scythe::SelectCompareVectors<P, Op>> {
   static std::string ToString(const scythe::SelectCompareVectors<P, Op>& k) {
     return pulse::strings::Cat(
-        "scythe::SelectCompareVectors<", P, ",", pulse::TypeName<Op>(),
+        "scythe::SelectCompareVectors<", P::kId, ",", pulse::TypeName<Op>(),
         ">{.rhs=", static_cast<const void*>(k.rhs.data()),
         ",.rhs_size=", k.rhs.size(), ",.rhs_mask=", k.rhs_mask,
         ",.out=", static_cast<const void*>(k.out), "}");
