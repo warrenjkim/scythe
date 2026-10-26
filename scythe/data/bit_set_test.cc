@@ -202,6 +202,47 @@ TEST(BitSetTest, ZeroSizeSetAllAndCount) {
   EXPECT_THAT(bits.Count(), Eq(0u));
 }
 
+TEST(BitSetTest, TruncateWithinAWordDropsTrailingBits) {
+  BitSet bits(BitSet::kBitsPerWord * 2);
+  bits.SetAll();
+
+  bits.Truncate(BitSet::kBitsPerWord + 3);
+
+  EXPECT_THAT(bits.size(), Eq(BitSet::kBitsPerWord + 3));
+  EXPECT_THAT(bits.Count(), Eq(BitSet::kBitsPerWord + 3));
+}
+
+TEST(BitSetTest, TruncateOnAWordBoundary) {
+  BitSet bits(BitSet::kBitsPerWord * 2);
+  bits.SetAll();
+
+  bits.Truncate(BitSet::kBitsPerWord);
+
+  EXPECT_THAT(bits.size(), Eq(BitSet::kBitsPerWord));
+  EXPECT_THAT(bits.Count(), Eq(BitSet::kBitsPerWord));
+}
+
+TEST(BitSetTest, TruncateKeepsLeadingBits) {
+  BitSet bits(10);
+  bits.Set(1);
+  bits.Set(8);
+
+  bits.Truncate(5);
+
+  EXPECT_TRUE(bits.Get(1));
+  EXPECT_THAT(bits.Count(), Eq(1u));
+}
+
+TEST(BitSetTest, TruncateToZero) {
+  BitSet bits(10);
+  bits.SetAll();
+
+  bits.Truncate(0);
+
+  EXPECT_THAT(bits.size(), Eq(0u));
+  EXPECT_THAT(bits.Count(), Eq(0u));
+}
+
 TEST(BitSetStringifyTest, ReportsBits) {
   BitSet bits(8);
 

@@ -57,6 +57,14 @@ class BitSet {
     }
   }
 
+  void Truncate(size_t size) {
+    size_ = size;
+    bits_.resize((size + kBitsPerWord - 1) / kBitsPerWord);
+    if (size % kBitsPerWord != 0) {
+      bits_.back() &= (uint64_t{1} << (size % kBitsPerWord)) - 1;
+    }
+  }
+
   size_t Count() const {
     size_t count = 0;
     for (uint64_t word : bits_) {
