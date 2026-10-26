@@ -7,9 +7,13 @@
 
 namespace scythe {
 
-template <PhysicalTag P, typename Kernel>
-decltype(auto) Dispatch(const Vector<P>& v, Kernel&& k) {
-  return std::forward<Kernel>(k)(v.FlatArgs());
+// Invokes `k` with `v`'s kernel args.
+template <typename Kernel>
+decltype(auto) Dispatch(const Vector& v, Kernel&& k) {
+  return DispatchPhysicalType(
+      v.physical_type(), [&](auto tag) -> decltype(auto) {
+        return std::forward<Kernel>(k)(v.Args<decltype(tag)>());
+      });
 }
 
 }  // namespace scythe

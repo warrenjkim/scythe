@@ -3,16 +3,22 @@
 #include <cstdint>
 #include <cstring>
 #include <functional>
+#include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "pulse/core/stringify.h"
 #include "scythe/data/aligned_buffer.h"
+#include "scythe/data/kernel_args.h"
 #include "scythe/data/physical_types.h"
 #include "scythe/data/ref_counted.h"
 #include "scythe/data/selection_vector.h"
 #include "scythe/data/vector.h"
 #include "scythe/kernel/select.h"
+#include "scythe/schema/logical_types.h"
 
 namespace scythe {
 
@@ -28,53 +34,73 @@ struct CountRows {
   }
 };
 
-struct Inspect {
-  template <typename Args>
-  std::vector<int32_t> operator()(const Args& args) const {
-    return {args.values.begin(), args.values.end()};
+struct ReportType {
+  template <PhysicalTag P>
+  PhysicalType operator()(const KernelArgs<P>&) const {
+    return P::kId;
   }
 };
 
-template <PhysicalTag P>
-Vector<P> MakeVector(const std::vector<typename P::CppType>& values) {
-  using ValueType = typename P::CppType;
-  auto buffer =
-      MakeRefCounted<AlignedBuffer>(values.size() * sizeof(ValueType));
-  std::memcpy(buffer->data(), values.data(), values.size() * sizeof(ValueType));
-  return Vector<P>(std::move(buffer), values.size());
-}
+struct Inspect {
+  template <typename Args>
+  std::vector<std::string> operator()(const Args& args) const {
+    std::vector<std::string> out;
+    for (const auto& value : args.values) {
+      out.push_back(pulse::ToString(value));
+    }
 
-TEST(DispatchTest, SelectCompareConstant) {
-  Vector<physical::Int32> vec = MakeVector<physical::Int32>({5, 12, 20, 7, 30});
-  SelectionVector selection_vector(vec.size());
+    return out;
+  }
+};
 
-  Dispatch(vec, SelectCompareConstant<physical::Int32, std::less<>>{
-                    .rhs = 10, .out = &selection_vector});
-
-  EXPECT_THAT(selection_vector.indices(), ElementsAre(0, 3));
+template <typename T>
+Vector MakeVector(LogicalType type, const std::vector<T>& values) {
+  auto buffer = MakeRefCounted<AlignedBuffer>(values.size() * sizeof(T));
+  std::memcpy(buffer->data(), values.data(), values.size() * sizeof(T));
+  return Vector(type, std::move(buffer), values.size());
 }
 
 TEST(DispatchTest, ForwardsKernelReturnValue) {
-  Vector<physical::Int32> vec = MakeVector<physical::Int32>({5, 12, 20});
+  Vector vec = MakeVector<int32_t>(LogicalType::Integer(), {5, 12, 20});
 
   EXPECT_THAT(Dispatch(vec, CountRows{}), Eq(3));
 }
 
-TEST(DispatchTest, ArgsExposeVectorContents) {
-  Vector<physical::Int32> vec = MakeVector<physical::Int32>({5, 12, 20});
+TEST(DispatchTest, AcceptsKernelByLvalue) {
+  Vector vec = MakeVector<int32_t>(LogicalType::Integer(), {5, 12, 20});
 
-  EXPECT_THAT(Dispatch(vec, Inspect{}), ElementsAre(5, 12, 20));
+  CountRows kernel;
+
+  EXPECT_THAT(Dispatch(vec, kernel), Eq(3));
 }
 
-TEST(DispatchTest, AcceptsKernelByLvalue) {
-  Vector<physical::Int32> vec = MakeVector<physical::Int32>({5, 12, 20, 7, 30});
+TEST(DispatchTest, SelectsArgsForTheRuntimeType) {
+  Vector integer = MakeVector<int32_t>(LogicalType::Integer(), {5, 12});
+  Vector bigint = MakeVector<int64_t>(LogicalType::BigInt(), {5, 12});
+
+  EXPECT_EQ(Dispatch(integer, ReportType{}), PhysicalType::kInt32);
+  EXPECT_EQ(Dispatch(bigint, ReportType{}), PhysicalType::kInt64);
+}
+
+TEST(DispatchTest, ArgsExposeVectorContents) {
+  Vector vec = MakeVector<int32_t>(LogicalType::Integer(), {5, 12, 20});
+
+  EXPECT_THAT(Dispatch(vec, Inspect{}), ElementsAre("5", "12", "20"));
+}
+
+TEST(DispatchTest, BuildsATypedKernelPerRuntimeType) {
+  Vector vec = MakeVector<int32_t>(LogicalType::Integer(), {5, 12, 20, 7, 30});
   SelectionVector selection_vector(vec.size());
 
-  SelectCompareConstant<physical::Int32, std::greater<>> kernel{
-      .rhs = 10, .out = &selection_vector};
-  Dispatch(vec, kernel);
+  Dispatch(vec, [&]<PhysicalTag P>(const KernelArgs<P>& args) {
+    if constexpr (std::is_arithmetic_v<typename P::CppType>) {
+      SelectCompareConstant<P, std::less<>>{
+          .rhs = static_cast<typename P::CppType>(10),
+          .out = &selection_vector}(args);
+    }
+  });
 
-  EXPECT_THAT(selection_vector.indices(), ElementsAre(1, 2, 4));
+  EXPECT_THAT(selection_vector.indices(), ElementsAre(0, 3));
 }
 
 }  // namespace

@@ -14,13 +14,15 @@ cc_test(
         ":dispatch",
         ":select",
         "//scythe/data:aligned_buffer",
+        "//scythe/data:kernel_args",
+        "//scythe/data:physical_types",
         "//scythe/data:ref_counted",
         "//scythe/data:selection_vector",
-        "//scythe/data:physical_types",
-        "//scythe/data:storage_args",
         "//scythe/data:vector",
+        "//scythe/schema:logical_types",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
+        "@pulse//pulse/core:stringify",
     ],
 )
 
@@ -40,9 +42,9 @@ cc_test(
     srcs = ["select_test.cc"],
     deps = [
         ":select",
+        "//scythe/data:kernel_args",
         "//scythe/data:physical_types",
         "//scythe/data:selection_vector",
-        "//scythe/data:storage_args",
         "//scythe/data:validity_mask",
         "@googletest//:gtest",
         "@googletest//:gtest_main",

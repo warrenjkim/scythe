@@ -113,8 +113,8 @@ cc_test(
 )
 
 cc_library(
-    name = "storage_args",
-    hdrs = ["storage_args.h"],
+    name = "kernel_args",
+    hdrs = ["kernel_args.h"],
     deps = [
         ":physical_types",
         ":validity_mask",
@@ -193,11 +193,12 @@ cc_library(
         ":aligned_buffer",
         ":arena",
         ":buffer_view",
+        ":kernel_args",
         ":physical_types",
         ":ref_counted",
-        ":storage_args",
         ":strand",
         ":validity_mask",
+        "//scythe/schema:logical_types",
         "@pulse//pulse/core:stringify",
         "@pulse//pulse/strings:cat",
     ],
@@ -209,10 +210,12 @@ cc_test(
     deps = [
         ":aligned_buffer",
         ":arena",
+        ":kernel_args",
         ":physical_types",
         ":ref_counted",
         ":strand",
         ":vector",
+        "//scythe/schema:logical_types",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@pulse//pulse/core:stringify",

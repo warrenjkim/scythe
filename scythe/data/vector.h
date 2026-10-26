@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <string>
-#include <type_traits>
 #include <utility>
 
 #include "pulse/core/stringify.h"
@@ -10,105 +9,84 @@
 #include "scythe/data/aligned_buffer.h"
 #include "scythe/data/arena.h"
 #include "scythe/data/buffer_view.h"
+#include "scythe/data/kernel_args.h"
 #include "scythe/data/physical_types.h"
 #include "scythe/data/ref_counted.h"
-#include "scythe/data/storage_args.h"
 #include "scythe/data/validity_mask.h"
+#include "scythe/schema/logical_types.h"
 
 namespace scythe {
 
-namespace internal {
-
-template <PhysicalTag P>
-struct FlatStorage {
-  RefCounted<AlignedBuffer> buffer;
-  BufferView<P> view;
-  ValidityMask mask;
-};
-
-struct NoArena {};
-
-template <PhysicalTag P>
-using ArenaSlot = std::conditional_t<std::is_same_v<P, physical::Varchar>,
-                                     RefCounted<Arena>, NoArena>;
-
-}  // namespace internal
-
-template <PhysicalTag P>
+// A typed sequence of nullable values from one column.
 class Vector {
  public:
-  using ValueType = typename P::CppType;
-
-  // Non-varchar constructor. Disabled for kVarchar so a caller can't
-  // construct a Strand-backed Vector without an arena and silently get one
-  // that dangles the moment a non-inline Strand shows up.
-  Vector(RefCounted<AlignedBuffer> values, size_t size)
-    requires(!std::is_same_v<P, physical::Varchar>)
-      : size_(size), storage_(MakeStorage(std::move(values), size)) {}
-
-  // kVarchar constructor. `arena` is the arena that produced any non-inline
-  // Strands stored in `values` (via Arena::Store) — Vector keeps it alive.
-  Vector(RefCounted<AlignedBuffer> values, RefCounted<Arena> arena, size_t size)
-    requires(std::is_same_v<P, physical::Varchar>)
-      : size_(size),
-        storage_(MakeStorage(std::move(values), size)),
+  Vector(LogicalType type, RefCounted<AlignedBuffer> values, size_t size,
+         RefCounted<Arena> arena = nullptr)
+      : type_(type),
+        size_(size),
+        buffer_(std::move(values)),
+        mask_(size),
         arena_(std::move(arena)) {}
 
   Vector(const Vector&) = delete;
   Vector& operator=(const Vector&) = delete;
 
+  Vector(Vector&&) = default;
+  Vector& operator=(Vector&&) = default;
+
+  LogicalType type() const { return type_; }
+
+  PhysicalType physical_type() const { return ToPhysicalType(type_.kind); }
+
   size_t size() const { return size_; }
 
-  bool IsValid(size_t row) const { return storage_.mask.IsValid(row); }
+  bool IsValid(size_t row) const { return mask_.IsValid(row); }
 
-  ValueType GetValue(size_t row) const { return storage_.view.data[row]; }
+  template <PhysicalTag P>
+  typename P::CppType GetValue(size_t row) const {
+    return Values<P>().data[row];
+  }
 
-  internal::FlatStorageArgs<P> FlatArgs() const {
-    return internal::FlatStorageArgs<P>{
-        .values = {storage_.view.data, storage_.view.count},
-        .mask = storage_.mask};
+  template <PhysicalTag P>
+  KernelArgs<P> Args() const {
+    BufferView<P> view = Values<P>();
+    return {.values = {view.data, view.count}, .mask = mask_};
   }
 
  private:
-  friend struct pulse::Stringify<Vector<P>>;
-  friend struct pulse::Stringify<internal::FlatStorage<P>>;
+  friend struct pulse::Stringify<Vector>;
 
-  static internal::FlatStorage<P> MakeStorage(RefCounted<AlignedBuffer> values,
-                                              size_t size) {
-    BufferView<P> view(*values, size);
-    return internal::FlatStorage<P>{
-        .buffer = std::move(values), .view = view, .mask = ValidityMask(size)};
+  template <PhysicalTag P>
+  BufferView<P> Values() const {
+    return BufferView<P>(*buffer_, size_);
   }
 
+  LogicalType type_;
   size_t size_;
-  // TODO(other storage types)
-  internal::FlatStorage<P> storage_;
-  [[no_unique_address]] internal::ArenaSlot<P> arena_;
+  RefCounted<AlignedBuffer> buffer_;
+  ValidityMask mask_;
+  RefCounted<Arena> arena_;
 };
 
 }  // namespace scythe
 
 template <>
-struct pulse::Stringify<scythe::internal::NoArena> {
-  static std::string ToString(const scythe::internal::NoArena&) {
-    return "scythe::internal::NoArena{}";
-  }
-};
+struct pulse::Stringify<scythe::Vector> {
+  static std::string ToString(const scythe::Vector& v) {
+    std::string values =
+        scythe::DispatchPhysicalType(v.physical_type(), [&v](auto tag) {
+          scythe::BufferView view = v.Values<decltype(tag)>();
+          std::string out;
+          for (size_t i = 0; i < view.count; ++i) {
+            pulse::strings::Append(&out, i > 0 ? "," : "", view.data[i]);
+          }
 
-template <scythe::PhysicalTag P>
-struct pulse::Stringify<scythe::internal::FlatStorage<P>> {
-  static std::string ToString(const scythe::internal::FlatStorage<P>& s) {
-    return pulse::strings::Cat(
-        "scythe::internal::FlatStorage{.buffer=", s.buffer, ",.view=", s.view,
-        ",.mask=", s.mask, "}");
-  }
-};
+          return out;
+        });
 
-template <scythe::PhysicalTag P>
-struct pulse::Stringify<scythe::Vector<P>> {
-  static std::string ToString(const scythe::Vector<P>& vec) {
-    return pulse::strings::Cat(
-        "scythe::Vector<", P::kId, ">{.size_=", vec.size_,
-        ",.storage_=", vec.storage_, ",.arena_=", vec.arena_, "}");
+    return pulse::strings::Cat("scythe::Vector{.type_=", v.type_,
+                               ",.size_=", v.size_, ",.values={", values,
+                               "},.buffer_=", v.buffer_, ",.mask_=", v.mask_,
+                               ",.arena_=", v.arena_, "}");
   }
 };

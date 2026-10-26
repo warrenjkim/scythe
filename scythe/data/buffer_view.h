@@ -18,10 +18,10 @@ struct BufferView {
   using ValueType = typename P::CppType;
 
   // buffer.size() must be at least count * sizeof(ValueType).
-  explicit BufferView(AlignedBuffer& buffer, size_t count)
-      : data(reinterpret_cast<ValueType*>(buffer.data())), count(count) {}
+  explicit BufferView(const AlignedBuffer& buffer, size_t count)
+      : data(reinterpret_cast<const ValueType*>(buffer.data())), count(count) {}
 
-  ValueType* data;
+  const ValueType* data;
   size_t count;
 };
 

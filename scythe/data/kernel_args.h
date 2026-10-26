@@ -5,18 +5,15 @@
 #include "scythe/data/physical_types.h"
 #include "scythe/data/validity_mask.h"
 
-// TODO(add more storage encodings)
-
 namespace scythe {
 
-namespace internal {
-
+// The typed view of a `Vector` that a kernel receives.
+//
+// TODO(other encodings produce the same args via an index mapping)
 template <PhysicalTag P>
-struct FlatStorageArgs {
+struct KernelArgs {
   std::span<const typename P::CppType> values;
   const ValidityMask& mask;
 };
-
-}  // namespace internal
 
 }  // namespace scythe

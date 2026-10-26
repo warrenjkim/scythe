@@ -13,9 +13,9 @@
 #include "gtest/gtest.h"
 #include "pulse/core/stringify.h"
 #include "pulse/strings/cat.h"
+#include "scythe/data/kernel_args.h"
 #include "scythe/data/physical_types.h"
 #include "scythe/data/selection_vector.h"
-#include "scythe/data/storage_args.h"
 #include "scythe/data/validity_mask.h"
 
 namespace scythe {
@@ -60,7 +60,7 @@ class TestInput {
 
   ValidityMask& mask() { return mask_; }
 
-  internal::FlatStorageArgs<P> args() const {
+  KernelArgs<P> args() const {
     return {.values = std::span<const ValueType>(values_), .mask = mask_};
   }
 
