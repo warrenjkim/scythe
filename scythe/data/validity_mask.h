@@ -13,6 +13,8 @@ class ValidityMask {
  public:
   explicit ValidityMask(size_t size) : bits_(size) { bits_.SetAll(); }
 
+  size_t size() const { return bits_.size(); }
+
   bool IsValid(size_t row) const { return bits_.Get(row); }
 
   bool IsNull(size_t row) const { return !bits_.Get(row); }
@@ -30,6 +32,8 @@ class ValidityMask {
   void SetAllNull() { bits_.ClearAll(); }
 
   size_t CountValid() const { return bits_.Count(); }
+
+  void Truncate(size_t size) { bits_.Truncate(size); }
 
   void And(const ValidityMask& other) { bits_.And(other.bits_); }
 

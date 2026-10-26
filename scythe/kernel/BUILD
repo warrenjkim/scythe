@@ -18,6 +18,7 @@ cc_test(
         "//scythe/data:physical_types",
         "//scythe/data:ref_counted",
         "//scythe/data:selection_vector",
+        "//scythe/data:validity_mask",
         "//scythe/data:vector",
         "//scythe/schema:logical_types",
         "@googletest//:gtest",

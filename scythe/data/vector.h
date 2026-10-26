@@ -20,12 +20,14 @@ namespace scythe {
 // A typed sequence of nullable values from one column.
 class Vector {
  public:
-  Vector(LogicalType type, RefCounted<AlignedBuffer> values, size_t size,
+  static constexpr size_t kCapacity = 2048;
+
+  Vector(LogicalType type, RefCounted<AlignedBuffer> values, ValidityMask mask,
          RefCounted<Arena> arena = nullptr)
       : type_(type),
-        size_(size),
+        size_(mask.size()),
         buffer_(std::move(values)),
-        mask_(size),
+        mask_(std::move(mask)),
         arena_(std::move(arena)) {}
 
   Vector(const Vector&) = delete;

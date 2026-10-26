@@ -17,6 +17,7 @@
 #include "scythe/data/physical_types.h"
 #include "scythe/data/ref_counted.h"
 #include "scythe/data/strand.h"
+#include "scythe/data/validity_mask.h"
 #include "scythe/schema/logical_types.h"
 
 namespace scythe {
@@ -69,7 +70,7 @@ TEST(VectorTest, ExposesSizeAndValuesByRow) {
   RefCounted<AlignedBuffer> buffer =
       MakeFilledBuffer<physical::Int64>({10, 20, 30, 40});
 
-  Vector vec(LogicalType::BigInt(), buffer, 4);
+  Vector vec(LogicalType::BigInt(), buffer, ValidityMask(4));
 
   EXPECT_EQ(vec.size(), 4u);
   EXPECT_EQ(vec.GetValue<physical::Int64>(0), 10);
@@ -80,7 +81,7 @@ TEST(VectorTest, ExposesSizeAndValuesByRow) {
 
 TEST(VectorTest, ReportsItsType) {
   Vector vec(LogicalType::BigInt(),
-             MakeFilledBuffer<physical::Int64>({10, 20, 30}), 3);
+             MakeFilledBuffer<physical::Int64>({10, 20, 30}), ValidityMask(3));
 
   EXPECT_EQ(vec.type(), LogicalType::BigInt());
   EXPECT_EQ(vec.physical_type(), PhysicalType::kInt64);
@@ -88,7 +89,7 @@ TEST(VectorTest, ReportsItsType) {
 
 TEST(VectorTest, InitiallyAllValuesAreValid) {
   Vector vec(LogicalType::BigInt(),
-             MakeFilledBuffer<physical::Int64>({10, 20, 30}), 3);
+             MakeFilledBuffer<physical::Int64>({10, 20, 30}), ValidityMask(3));
 
   for (size_t i = 0; i < vec.size(); ++i) {
     EXPECT_TRUE(vec.IsValid(i));
@@ -100,12 +101,13 @@ TEST(VectorTest, SizeCanBeLessThanBufferCapacity) {
   constexpr size_t kRows = 3;
   auto buffer = MakeRefCounted<AlignedBuffer>(kCapacity * sizeof(int32_t));
 
-  EXPECT_THAT(Vector(LogicalType::Integer(), buffer, kRows), SizeIs(kRows));
+  EXPECT_THAT(Vector(LogicalType::Integer(), buffer, ValidityMask(kRows)),
+              SizeIs(kRows));
 }
 
 TEST(VectorTest, MoveKeepsValues) {
   Vector vec(LogicalType::Integer(),
-             MakeFilledBuffer<physical::Int32>({10, 20, 30}), 3);
+             MakeFilledBuffer<physical::Int32>({10, 20, 30}), ValidityMask(3));
 
   Vector moved = std::move(vec);
 
@@ -116,7 +118,7 @@ TEST(VectorTest, MoveKeepsValues) {
 
 TEST(VectorTest, ArgsExposeValuesAndMask) {
   Vector vec(LogicalType::Integer(),
-             MakeFilledBuffer<physical::Int32>({10, 20, 30}), 3);
+             MakeFilledBuffer<physical::Int32>({10, 20, 30}), ValidityMask(3));
 
   KernelArgs<physical::Int32> args = vec.Args<physical::Int32>();
 
@@ -126,7 +128,7 @@ TEST(VectorTest, ArgsExposeValuesAndMask) {
 
 TEST(VectorTest, VarcharInlineShortString) {
   auto [buffer, arena] = MakeFilledVarcharBuffer({"hi"});
-  EXPECT_EQ(Vector(LogicalType::Varchar(), buffer, 1, arena)
+  EXPECT_EQ(Vector(LogicalType::Varchar(), buffer, ValidityMask(1), arena)
                 .GetValue<physical::Varchar>(0)
                 .string_view(),
             "hi");
@@ -136,7 +138,7 @@ TEST(VectorTest, VarcharLongStringOwnedByArena) {
   std::string long_str(40, 'x');
   auto [buffer, arena] = MakeFilledVarcharBuffer({long_str});
 
-  EXPECT_EQ(Vector(LogicalType::Varchar(), buffer, 1, arena)
+  EXPECT_EQ(Vector(LogicalType::Varchar(), buffer, ValidityMask(1), arena)
                 .GetValue<physical::Varchar>(0)
                 .string_view(),
             long_str);
@@ -145,7 +147,8 @@ TEST(VectorTest, VarcharLongStringOwnedByArena) {
 TEST(VectorStringifyTest, NonVarcharReportsTypeValuesAndNoArena) {
   EXPECT_THAT(
       pulse::ToString(Vector(LogicalType::BigInt(),
-                             MakeFilledBuffer<physical::Int64>({10, 20}), 2)),
+                             MakeFilledBuffer<physical::Int64>({10, 20}),
+                             ValidityMask(2))),
       MatchesRegex(pulse::strings::Cat(
           R"(scythe::Vector\{\.type_=LogicalType\{\.kind=BIGINT,)",
           R"(\.precision=0,\.scale=0,\.flags=0\},\.size_=2,)",
@@ -159,8 +162,8 @@ TEST(VectorStringifyTest, NonVarcharReportsTypeValuesAndNoArena) {
 TEST(VectorStringifyTest, VarcharReportsRefCountedArena) {
   auto [buffer, arena] = MakeFilledVarcharBuffer({"hi"});
 
-  const std::string printed =
-      pulse::ToString(Vector(LogicalType::Varchar(), buffer, 1, arena));
+  const std::string printed = pulse::ToString(
+      Vector(LogicalType::Varchar(), buffer, ValidityMask(1), arena));
 
   EXPECT_THAT(printed, ContainsRegex(R"(\.kind=VARCHAR)"));
   EXPECT_THAT(printed, ContainsRegex(R"(\.size_=1)"));

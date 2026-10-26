@@ -214,11 +214,40 @@ cc_test(
         ":physical_types",
         ":ref_counted",
         ":strand",
+        ":validity_mask",
         ":vector",
         "//scythe/schema:logical_types",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@pulse//pulse/core:stringify",
         "@pulse//pulse/strings:cat",
+    ],
+)
+
+cc_library(
+    name = "vector_builder",
+    hdrs = ["vector_builder.h"],
+    deps = [
+        ":aligned_buffer",
+        ":arena",
+        ":physical_types",
+        ":ref_counted",
+        ":strand",
+        ":validity_mask",
+        ":vector",
+        "//scythe/schema:logical_types",
+    ],
+)
+
+cc_test(
+    name = "vector_builder_test",
+    srcs = ["vector_builder_test.cc"],
+    deps = [
+        ":physical_types",
+        ":vector",
+        ":vector_builder",
+        "//scythe/schema:logical_types",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
     ],
 )

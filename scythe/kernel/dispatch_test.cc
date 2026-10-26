@@ -16,6 +16,7 @@
 #include "scythe/data/physical_types.h"
 #include "scythe/data/ref_counted.h"
 #include "scythe/data/selection_vector.h"
+#include "scythe/data/validity_mask.h"
 #include "scythe/data/vector.h"
 #include "scythe/kernel/select.h"
 #include "scythe/schema/logical_types.h"
@@ -57,7 +58,7 @@ template <typename T>
 Vector MakeVector(LogicalType type, const std::vector<T>& values) {
   auto buffer = MakeRefCounted<AlignedBuffer>(values.size() * sizeof(T));
   std::memcpy(buffer->data(), values.data(), values.size() * sizeof(T));
-  return Vector(type, std::move(buffer), values.size());
+  return Vector(type, std::move(buffer), ValidityMask(values.size()));
 }
 
 TEST(DispatchTest, ForwardsKernelReturnValue) {
