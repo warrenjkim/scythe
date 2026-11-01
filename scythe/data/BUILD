@@ -82,7 +82,7 @@ cc_library(
     name = "ref_counted",
     hdrs = ["ref_counted.h"],
     deps = [
-        "@pulse//pulse/core:demangle",
+        "@pulse//pulse/core:pretty_function",
         "@pulse//pulse/core:stringify",
         "@pulse//pulse/strings:cat",
     ],

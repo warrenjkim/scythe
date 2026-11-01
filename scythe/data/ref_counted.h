@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 
-#include "pulse/core/demangle.h"
+#include "pulse/core/pretty_function.h"
 #include "pulse/core/stringify.h"
 #include "pulse/strings/cat.h"
 
