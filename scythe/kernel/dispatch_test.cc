@@ -1,7 +1,6 @@
 #include "scythe/kernel/dispatch.h"
 
-#include <cstdint>
-#include <cstring>
+#include <cstddef>
 #include <functional>
 #include <string>
 #include <type_traits>
@@ -11,13 +10,11 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "pulse/core/stringify.h"
-#include "scythe/data/aligned_buffer.h"
 #include "scythe/data/kernel_args.h"
 #include "scythe/data/physical_types.h"
-#include "scythe/data/ref_counted.h"
 #include "scythe/data/selection_vector.h"
-#include "scythe/data/validity_mask.h"
 #include "scythe/data/vector.h"
+#include "scythe/data/vector_builder.h"
 #include "scythe/kernel/select.h"
 #include "scythe/schema/logical_types.h"
 
@@ -54,21 +51,20 @@ struct Inspect {
   }
 };
 
-template <typename T>
-Vector MakeVector(LogicalType type, const std::vector<T>& values) {
-  auto buffer = MakeRefCounted<AlignedBuffer>(values.size() * sizeof(T));
-  std::memcpy(buffer->data(), values.data(), values.size() * sizeof(T));
-  return Vector(type, std::move(buffer), ValidityMask(values.size()));
-}
-
 TEST(DispatchTest, ForwardsKernelReturnValue) {
-  Vector vec = MakeVector<int32_t>(LogicalType::Integer(), {5, 12, 20});
+  Vector vec = *std::move(VectorBuilder(LogicalType::Integer())
+                              .Append<physical::Int32>(5)
+                              .Append<physical::Int32>(12)
+                              .Append<physical::Int32>(20));
 
   EXPECT_THAT(Dispatch(vec, CountRows{}), Eq(3));
 }
 
 TEST(DispatchTest, AcceptsKernelByLvalue) {
-  Vector vec = MakeVector<int32_t>(LogicalType::Integer(), {5, 12, 20});
+  Vector vec = *std::move(VectorBuilder(LogicalType::Integer())
+                              .Append<physical::Int32>(5)
+                              .Append<physical::Int32>(12)
+                              .Append<physical::Int32>(20));
 
   CountRows kernel;
 
@@ -76,21 +72,29 @@ TEST(DispatchTest, AcceptsKernelByLvalue) {
 }
 
 TEST(DispatchTest, SelectsArgsForTheRuntimeType) {
-  Vector integer = MakeVector<int32_t>(LogicalType::Integer(), {5, 12});
-  Vector bigint = MakeVector<int64_t>(LogicalType::BigInt(), {5, 12});
+  Vector integer = *VectorBuilder(LogicalType::Integer());
+  Vector bigint = *VectorBuilder(LogicalType::BigInt());
 
-  EXPECT_EQ(Dispatch(integer, ReportType{}), PhysicalType::kInt32);
-  EXPECT_EQ(Dispatch(bigint, ReportType{}), PhysicalType::kInt64);
+  EXPECT_THAT(Dispatch(integer, ReportType{}), Eq(PhysicalType::kInt32));
+  EXPECT_THAT(Dispatch(bigint, ReportType{}), Eq(PhysicalType::kInt64));
 }
 
 TEST(DispatchTest, ArgsExposeVectorContents) {
-  Vector vec = MakeVector<int32_t>(LogicalType::Integer(), {5, 12, 20});
+  Vector vec = *std::move(VectorBuilder(LogicalType::Integer())
+                              .Append<physical::Int32>(5)
+                              .Append<physical::Int32>(12)
+                              .Append<physical::Int32>(20));
 
   EXPECT_THAT(Dispatch(vec, Inspect{}), ElementsAre("5", "12", "20"));
 }
 
 TEST(DispatchTest, BuildsATypedKernelPerRuntimeType) {
-  Vector vec = MakeVector<int32_t>(LogicalType::Integer(), {5, 12, 20, 7, 30});
+  Vector vec = *std::move(VectorBuilder(LogicalType::Integer())
+                              .Append<physical::Int32>(5)
+                              .Append<physical::Int32>(12)
+                              .Append<physical::Int32>(20)
+                              .Append<physical::Int32>(7)
+                              .Append<physical::Int32>(30));
   SelectionVector selection_vector(vec.size());
 
   Dispatch(vec, [&]<PhysicalTag P>(const KernelArgs<P>& args) {
