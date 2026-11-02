@@ -69,8 +69,9 @@ TEST(LogicalTypesTest, Stringify) {
   EXPECT_EQ(pulse::ToString(Kind::kVarchar), "VARCHAR");
   EXPECT_EQ(pulse::ToString(Kind::kInvalid), "UNKNOWN");
   EXPECT_EQ(pulse::ToString(Kind::kLogicalTypeSize), "UNKNOWN");
-  EXPECT_EQ(pulse::ToString(LogicalType::Integer()),
-            "LogicalType{.kind=INTEGER,.precision=0,.scale=0,.flags=0}");
+  EXPECT_EQ(
+      pulse::ToString(LogicalType::Integer()),
+      "scythe::LogicalType{.kind=INTEGER,.precision=0,.scale=0,.flags=0}");
 }
 
 }  // namespace

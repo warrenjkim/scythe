@@ -1,3 +1,5 @@
+load("@pulse//bazel:cc.bzl", "cc_library")
+
 package(default_visibility = ["//visibility:public"])
 
 cc_library(
@@ -6,7 +8,7 @@ cc_library(
     deps = [
         "//scythe/data:physical_types",
         "@pulse//pulse/core:stringify",
-        "@pulse//pulse/strings:cat",
+        "@pulse//pulse/reflect:mirror",
     ],
 )
 

@@ -6,12 +6,12 @@
 #include <utility>
 
 #include "pulse/core/stringify.h"
-#include "pulse/strings/cat.h"
+#include "pulse/reflect/mirror.h"
 #include "scythe/data/physical_types.h"
 
 namespace scythe {
 
-struct LogicalType {
+struct pulse_reflect LogicalType {
   enum class Kind : uint8_t {
     kInvalid = 0,
     kBoolean,
@@ -155,6 +155,8 @@ constexpr PhysicalType ToPhysicalType(LogicalType::Kind kind) {
 
 }  // namespace scythe
 
+#include "scythe/schema/logical_types.reflect.h"  // IWYU pragma: keep
+
 template <>
 struct pulse::Stringify<scythe::LogicalType::Kind> {
   static std::string ToString(const scythe::LogicalType::Kind& kind) {
@@ -163,14 +165,5 @@ struct pulse::Stringify<scythe::LogicalType::Kind> {
     }
     return std::string(scythe::DispatchLogicalType(
         kind, [](auto tag) { return decltype(tag)::kName; }));
-  }
-};
-
-template <>
-struct pulse::Stringify<scythe::LogicalType> {
-  static std::string ToString(const scythe::LogicalType& type) {
-    return pulse::strings::Cat(
-        "LogicalType{.kind=", type.kind, ",.precision=", type.precision,
-        ",.scale=", type.scale, ",.flags=", type.flags, "}");
   }
 };

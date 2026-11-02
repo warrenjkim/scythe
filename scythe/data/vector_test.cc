@@ -77,7 +77,7 @@ TEST(VectorStringifyTest, NonVarcharReportsTypeValuesAndNoArena) {
                                      .Append<physical::Int64>(10)
                                      .Append<physical::Int64>(20))),
       MatchesRegex(pulse::strings::Cat(
-          R"(scythe::Vector\{\.type_=LogicalType\{\.kind=BIGINT,)",
+          R"(scythe::Vector\{\.type_=scythe::LogicalType\{\.kind=BIGINT,)",
           R"(\.precision=0,\.scale=0,\.flags=0\},\.size_=2,)",
           R"(\.values=\{10,20\},\.buffer_=)",
           R"(scythe::RefCounted<scythe::AlignedBuffer>\{\.ptr=)", kAddress,
